@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURIX 中断诊断 · TRACE32</title>
+<style>
+  :root { color-scheme: light; --ink:#172c3c; --muted:#53697a; --accent:#056b61; --line:#d8e2e8; --paper:#fff; --bg:#f1f5f7; }
+  * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.7 "Microsoft YaHei","Noto Sans SC",sans-serif; }
+  main { max-width:1060px; margin:32px auto; padding:0 18px; }
+  header { color:white; background:#16384a; padding:26px 30px; border-radius:12px; }
+  h1 { margin:0 0 7px; font-size:28px; } h2 { font-size:20px; margin:0 0 12px; } h3 { font-size:16px; margin:0 0 5px; }
+  p { margin:8px 0; } .sub { color:#d1e5ec; } section { padding:22px 26px; margin:18px 0; background:var(--paper); border:1px solid var(--line); border-radius:10px; }
+  .cmd { display:flex; align-items:center; gap:12px; padding:10px 12px; background:#edf3f6; border-radius:5px; margin:8px 0 16px; }
+  code { font-family:Consolas,"Liberation Mono",monospace; overflow-wrap:anywhere; font-size:13.5px; } .cmd code { flex:1; }
+  button { font:inherit; flex-shrink:0; border:1px solid #8db6b4; background:white; color:var(--accent); padding:4px 12px; border-radius:5px; cursor:pointer; }
+  button:focus-visible { outline:2px solid var(--accent); } table { border-collapse:collapse; width:100%; margin:10px 0; }
+  th,td { text-align:left; border-bottom:1px solid var(--line); padding:8px; vertical-align:top; } th { background:#f0f5f7; }
+  .note { padding:12px 14px; border-left:4px solid var(--accent); background:#e8f4f0; margin:14px 0; }
+  .small, footer { color:var(--muted); font-size:13px; } a { color:var(--accent); } footer { text-align:center; padding:12px 0 28px; }
+  @media(max-width:600px) { main { padding:0 10px; margin:14px auto; } section { padding:15px; } th,td { padding:5px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>AURIX 中断诊断工具</h1>
+  <p class="sub">TRACE32 · SRC 寄存器快照 · TC2xx / TC3xx</p>
+  <p>一次读取全部有效 SRC 节点，查看中断使能、服务目标、优先级、挂起和溢出状态。使用 Debug License 和在线读存储器能力，无需修改 MCU 软件。</p>
+</header>
+<section>
+  <h2>开始使用</h2>
+  <p>连接目标并在 TRACE32 命令行切换到脚本目录。</p>
+  <div class="cmd"><code>CD D:/GG/Tool_Gp/t32mcp/lauterbach-skills/gp-trace32-interrupt-aurix/scripts</code><button>复制</button></div>
+  <h3>快速查看当前活跃节点</h3>
+  <p>扫描该型号所有有效 SRC，显示 SRE、SRR 或 IOV 置位的节点。</p>
+  <div class="cmd"><code>DO interrupt.cmm</code><button>复制</button></div>
+  <h3>显示所有节点</h3>
+  <div class="cmd"><code>DO interrupt.cmm all</code><button>复制</button></div>
+  <h3>只看使能节点</h3>
+  <div class="cmd"><code>DO interrupt.cmm enabled</code><button>复制</button></div>
+  <h3>按服务目标查看</h3>
+  <p>可指定 core0～core5（取决于芯片型号）或 dma。默认关注活跃节点。</p>
+  <div class="cmd"><code>DO interrupt.cmm core0</code><button>复制</button></div>
+  <div class="cmd"><code>DO interrupt.cmm dma</code><button>复制</button></div>
+</section>
+<section>
+  <h2>诊断与过滤</h2>
+  <h3>查看挂起与溢出</h3>
+  <div class="cmd"><code>DO interrupt.cmm pending</code><button>复制</button></div>
+  <p>溢出查询只显示已使能且 IOV 置位的中断源。汇总中仍会分别显示已使能与未使能节点的 IOV 数量。</p>
+  <div class="cmd"><code>DO interrupt.cmm overflow</code><button>复制</button></div>
+  <h3>清除 IOV 后重新观察</h3>
+  <p>执行下方命令会对当前全部已置位的 IOV 执行一轮清除，包括未使能节点。脚本写入 IOVCLR 并回读，保留中断配置、ECC、SRR 和 SWS。清除前可先执行查询保存历史状态。</p>
+  <div class="cmd"><code>DO interrupt.cmm clear</code><button>复制</button></div>
+  <p>若只需清除一个模块，可指定模块前缀。</p>
+  <div class="cmd"><code>DO interrupt.cmm clear CAN</code><button>复制</button></div>
+  <p>在需要的工况运行一段时间后，再执行溢出查询，关注新置位的已使能节点。未使能的请求源若持续触发，IOV 可能在清除后立即重新置位。</p>
+  <h3>按外设模块查看</h3>
+  <p>指定 SRC 名称前缀。例如 CAN、STM、GTM、ASCLIN、DMA。模块模式默认包含未使能节点。</p>
+  <div class="cmd"><code>DO interrupt.cmm CAN</code><button>复制</button></div>
+  <div class="cmd"><code>DO interrupt.cmm STM</code><button>复制</button></div>
+  <h3>组合过滤及异常提示</h3>
+  <div class="cmd"><code>DO interrupt.cmm core0 pending</code><button>复制</button></div>
+  <div class="cmd"><code>DO interrupt.cmm issues</code><button>复制</button></div>
+  <div class="cmd"><code>DO interrupt.cmm help</code><button>复制</button></div>
+  <p class="small">通用语法 <code>DO interrupt.cmm [active|all|enabled|pending|overflow|issues|clear] [core0..core5|dma] [模块前缀]</code>。三个可选过滤项可交换顺序。</p>
+</section>
+<section>
+  <h2>结果判读</h2>
+  <table>
+    <thead><tr><th>字段</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>SOURCE / ADDRESS / RAW</td><td>SRC 名称、物理地址和读出的 32 位原始值</td></tr>
+      <tr><td>TOS / TARGET</td><td>服务类型编码及按具体型号解码的 CPU、DMA 或保留目标</td></tr>
+      <tr><td>SRPN</td><td>服务请求优先级，DMA 目标按对应硬件解释</td></tr>
+      <tr><td>SRE</td><td>服务请求使能，1 为使能</td></tr>
+      <tr><td>SRR</td><td>读取时请求是否挂起，1 为挂起</td></tr>
+      <tr><td>IOV</td><td>服务请求溢出标志，1 表示标志置位</td></tr>
+      <tr><td>DISABLED_PENDING</td><td>节点禁用但请求挂起，可能是配置或外设状态所致</td></tr>
+      <tr><td>CPU_PRIO_0 / RESERVED_TOS</td><td>已使能 CPU 优先级为 0，或已使能 SRC 使用保留服务目标</td></tr>
+      <tr><td>SHARED_PRIO</td><td>同一 CPU 存在多个已使能节点使用相同非零优先级，可能是刻意设计的共享 ISR</td></tr>
+      <tr><td>MAP_ALIASES</td><td>外设定义中多个名称共用相同物理寄存器地址，读取一次并列出所有名称</td></tr>
+    </tbody>
+  </table>
+  <p>Scanned 是全部有效节点的实际读取数；Scope 是目标与模块过滤后的节点数；Displayed 是进一步按模式显示的节点数。分析全部基于一次顺序读取的快照，避免重复读取同一个 SRC。</p>
+  <div class="note">SRR 是瞬时状态。IOV 表示已有挂起的服务请求时又收到一次请求，标志会保留至清除。汇总中的 <code>IOV set</code> 是标志置位的节点数，分别统计已使能和未使能节点。未使能节点也可能累积待处理请求及溢出标志。单次快照无法确定实际中断频率、响应延迟、溢出发生时间、次数或已挂起时长。<code>issues</code> 输出的是需要结合配置判断的观察项。</div>
+</section>
+<section>
+  <h2>型号及实测记录</h2>
+  <p>地址清单提取自 R.2020.09 的 TRACE32 外设定义，并保留了 CPU 型号和步进条件。支持 TC21/22/23/24、TC26/27/29/2D5，以及 TC32/33/35/36/37/38/39、TC3A 与 TC3E7QG/QX 对应档案。不同代际使用各自的 TOS 解码。TC4xx 需要对应型号的新档案。</p>
+  <p>2026-12-21，在 TC389QP 四核均运行的条件下共验证 16 个 TRACE32 命令行与 MCP 场景。</p>
+  <table>
+    <thead><tr><th>实测项目</th><th>结果</th></tr></thead>
+    <tbody>
+      <tr><td>有效 SRC / 全量读取</td><td>791 / 791；单轮扫描约 0.27 秒</td></tr>
+      <tr><td>已使能 / 挂起 / IOV 标志置位</td><td>64 / 17 / 22</td></tr>
+      <tr><td>已使能节点中的挂起 / IOV</td><td>0 / 6</td></tr>
+      <tr><td>未使能节点中的挂起 / IOV</td><td>17 / 16</td></tr>
+      <tr><td>CAN 模块</td><td>48 个节点，28 个使能</td></tr>
+      <tr><td>独立重新解码 RAW</td><td>791 行字段全部一致</td></tr>
+    </tbody>
+  </table>
+  <p>后续验证中，6 个已使能节点的 IOV 清除后 30 秒未重新置位。再次执行全部清除命令时，16 个未使能节点收到 IOVCLR 写操作，MTU 节点确认清零，其余 15 个仍置位或重新置位。再次查询时已使能节点的 IOV 数为 0。</p>
+  <p class="small">清除模式适用于 TC3xx 和普通 TC2xx SRC 控制字节布局；TC2D 及 TC27x A-step 的清除功能需另行验证。实际清除还受芯片 SRC 控制写访问权限限制，脚本会检查权限并报告跳过的节点。</p>
+  <p>TC389QP 已实板验证，其余型号的清单与条件选择进行了离线核对，实际使用前应在对应设备验证。发现断开、运行状态变化或不完整读取时，脚本提示快照不完整。</p>
+  <p><a href="results/TC389QP_interrupt_20261221.txt">查看完整实板验证记录</a> · <a href="SKILL.md">AI 使用规则</a></p>
+</section>
+<footer>TRACE32 · AURIX 通用中断诊断</footer>
+</main>
+<script>
+document.querySelectorAll('.cmd button').forEach(button => {
+  button.addEventListener('click', async () => {
+    const command = button.previousElementSibling.textContent;
+    try { await navigator.clipboard.writeText(command); }
+    catch {
+      const field = document.createElement('textarea');
+      field.value = command; document.body.appendChild(field); field.select();
+      document.execCommand('copy'); field.remove();
+    }
+    button.textContent = '已复制'; setTimeout(() => { button.textContent = '复制'; }, 1000);
+  });
+});
+</script>
+</body>
+</html>

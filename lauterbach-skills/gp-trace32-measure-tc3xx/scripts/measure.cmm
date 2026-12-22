@@ -1,0 +1,5 @@
+; Short PowerView entry point. All behavior is in sw_measure_runtime.cmm.
+PRIVATE &arguments
+ENTRY %LINE &arguments
+DO ~~~~/sw_measure_runtime.cmm &arguments
+ENDDO

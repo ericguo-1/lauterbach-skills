@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACE32 不停核测量 · 四项常用功能</title>
+<style>
+:root{--ink:#142e40;--muted:#506877;--teal:#007469;--blue:#2459af;--line:#d6e2e7;--paper:#f4f7f9;--mono:Consolas,"Cascadia Mono","Microsoft YaHei",monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+a{color:var(--teal);text-underline-offset:4px}
+button{cursor:pointer;font:inherit}
+:focus-visible{outline:3px solid #e69228;outline-offset:3px}
+svg{display:block;max-width:100%;height:auto}
+svg text{font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{width:min(1140px,92%);margin:auto}
+header{position:sticky;top:0;background:white;z-index:5;border-bottom:1px solid var(--line)}
+header .wrap,.brand,nav,.row,.tools,.heading,.badges{display:flex;align-items:center;gap:12px}
+header .wrap,.row{justify-content:space-between}
+header .wrap{min-height:64px}
+.brand{color:var(--ink);font-size:17px;font-weight:750;text-decoration:none}
+.brand span{font-weight:500;color:var(--muted);font-size:14px;border-left:1px solid var(--line);padding-left:12px}
+nav{gap:26px}
+nav a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:600}
+nav a:hover,nav a.active{color:var(--teal);text-decoration:underline;text-underline-offset:8px}
+.print{display:flex;gap:7px;align-items:center;background:white;border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:5px 13px;font-size:13px}
+.print:hover,.copy:hover{background:#d5f3eb;color:#00584d}
+.hero{display:grid;grid-template-columns:1fr 1.04fr;gap:32px;align-items:center;padding:36px 42px;background:#0d2c3e;color:white;border-radius:18px;margin-top:26px}
+.hero p{color:#c3d7de;max-width:32em}
+.eyebrow,.num{font:600 13px/1.5 var(--mono);letter-spacing:.09em;color:var(--teal)}
+.hero .eyebrow{color:#75e3ce}
+h1,h2,h3,h4,p,figure{margin:0}
+h1{font-size:clamp(27px,3.1vw,40px);line-height:1.35;margin:12px 0 14px;letter-spacing:-.02em}
+h2{font-size:25px;line-height:1.45}
+h3{font-size:21px;line-height:1.5}
+h4{font-size:16px;margin:16px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.tile,.panel{border-radius:14px;background:white;border:1px solid var(--line);min-width:0}
+.tile{padding:18px 20px;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.tile:hover{border-color:#249c8b;box-shadow:0 5px 20px #1939460e}
+.tile h3{font-size:18px;margin-top:9px}
+.tile p,.small,figcaption,footer{color:var(--muted);font-size:14px}
+.tile p{margin:5px 0 12px;line-height:1.65}
+.tile svg{width:100%;max-height:62px}
+.panel{padding:24px 28px;margin-bottom:16px}
+.panel p+p{margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.guide p,.small{line-height:1.7}
+code,.cmd,.syntax{font-family:var(--mono);overflow-wrap:anywhere}
+p code,td code,li code,summary code{font-size:.94em;background:#eaf1f5;border-radius:4px;padding:1px 4px;color:#12394b}
+.cmd,.syntax{font-size:14px;line-height:1.6;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0;background:#112f41;color:#eaf8ff;padding:10px 12px 10px 16px}
+.cmd code{white-space:pre-wrap;min-width:0}
+.copy{display:flex;flex-shrink:0;align-items:center;gap:6px;padding:4px 10px;border:1px solid #416274;background:#1b4153;color:#c7ebe8;border-radius:6px;font:13px/1.6 "Microsoft YaHei",sans-serif}
+.copy.ok{background:#a6efe0;color:#094c42}
+.note{border-left:3px solid #dd9135;color:#76410b;background:#fff7ea;padding:10px 15px;margin:14px 0;border-radius:0 7px 7px 0;font-size:14px}
+.tip{border-left-color:#1a9a86;color:#105d53;background:#ecf8f6}
+.note:last-child{margin-bottom:0}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:14px}
+th,td{padding:10px 13px;border-bottom:1px solid #e2ebee;vertical-align:top}
+th{color:var(--muted);font-weight:600;background:#eef4f7}
+td:first-child{font-weight:600}
+summary{font-weight:600;cursor:pointer;color:var(--teal);padding:10px 0}
+details{margin-top:12px;border-top:1px solid var(--line)}
+details p,li{font-size:14px}
+ul,ol{padding-left:21px;margin:6px 0 10px}
+li+li{margin-top:5px}
+.chart{padding:12px;background:#fbfdff;border-radius:10px;border:1px solid #dce6ec;margin:12px 0 4px}
+.chart svg{width:100%}
+figcaption{margin:5px 6px 0}
+.links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:14px}
+footer{border-top:1px solid var(--line);padding:22px 0 38px;margin-top:28px}
+footer .row{flex-wrap:wrap}
+@media screen and (max-width:960px){
+.hero{grid-template-columns:1fr 1fr;padding:25px;gap:16px}
+.tiles{grid-template-columns:1fr 1fr}
+.brand span,.print{display:none}
+nav{gap:16px}
+}
+@media screen and (max-width:740px){
+html{scroll-padding-top:97px}
+body{font-size:14px}
+header .wrap{flex-direction:column;gap:5px;padding:8px 0 11px}
+nav{width:100%;justify-content:space-between;gap:4px}
+nav a{font-size:13px}
+.brand span{display:block;font-size:12px}
+.brand{font-size:14px}
+.hero,.grid{grid-template-columns:1fr}
+.hero{margin-top:15px;padding:20px;gap:14px}
+.hero svg{max-width:480px;margin:auto}
+.tiles{gap:9px;margin-top:10px}
+.tile{padding:12px}
+.tile h3{font-size:16px}
+.tile p,.small,figcaption{font-size:13px}
+.panel{padding:16px}
+h2{font-size:21px}h3{font-size:18px}
+.cmd,.syntax{font-size:13px;padding:10px;gap:8px}
+.copy{padding:5px 8px}
+.copy svg{display:none}
+.chart{padding:6px}
+}
+@media print{
+@page{size:A4;margin:12mm}
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:white;font-size:10pt;line-height:1.48}
+h1{font-size:22pt}h2{font-size:16pt}h3{font-size:14pt}h4{font-size:11pt;margin:10px 0 4px}
+.hero{grid-template-columns:1fr 1fr;gap:12px}
+.tiles{grid-template-columns:repeat(4,1fr);gap:6px}
+.tile h3{font-size:11pt}.tile p,.small,figcaption,details p,li,.tile .bottom,table,.cmd,.syntax,.note,.links,footer{font-size:9pt}
+.cmd,.syntax,.note,th,td{margin:5px 0;padding:6px 9px}
+.guide,.grid{gap:10px}.chart{padding:5px}.stats div{padding:5px}.stats strong{font-size:15px}
+details{margin-top:6px}summary{padding:6px 0}footer{margin-top:10px;padding:10px 0}
+
+tr,li,p,details,.grid{break-inside:avoid}summary{break-after:avoid}
+header,.copy,.print,.bottom b,footer a{display:none}
+.wrap{width:100%}
+.hero{margin:0;padding:18px}
+.tile,.panel{padding:12px}
+figure,.cmd,.tile,table,.heading,h3,h4{break-inside:avoid}
+.heading,h3,h4{break-after:avoid}
+.cmd{background:white;color:#12394b;border:1px solid #c8d7dc}
+}
+ 
+.tile strong{font-size:17px;margin:12px 0 5px}
+.tile span{font-size:14px;line-height:1.55;color:var(--muted)}
+#start{margin:20px 0 26px}
+#start h2{font-size:19px;margin-bottom:9px}
+.feature{margin:0 0 28px;border-top:4px solid #00796e}
+.feature h2{color:var(--teal);display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 20px;margin-bottom:12px}
+.feature h2 span{color:var(--ink);font-weight:500;font-size:18px}
+.feature .cmd{margin:14px 0 8px}
+.feature .grid{margin-top:16px;align-items:center;gap:14px 30px}
+.feature .grid>*{min-width:0}
+.feature h3{font-size:16px;margin:0 0 6px}
+.feature .chart{margin:0}
+.feature .chart text{font-variant-numeric:tabular-nums}
+.answer{font-weight:700;color:#00675e}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:10px;padding:6px 0;border-bottom:1px solid #e5edef;align-items:baseline}
+dt{font-family:var(--mono);color:#165369;font-size:14px}
+dd{margin:0;font-size:14px}
+@media(max-width:740px){
+ nav a{font-size:12px;letter-spacing:-.5px}
+ .tile strong{font-size:15px}
+ .tile span{font-size:13px}
+ .feature h2 span{font-size:15px}
+ .feature{margin-bottom:18px}
+ dl div{grid-template-columns:1fr;gap:1px}
+}
+@media(max-width:380px){nav{display:grid;grid-template-columns:1fr 1fr;text-align:center}html{scroll-padding-top:120px}}
+@media print{.feature{break-inside:auto}.feature h2,.example h3{break-after:avoid}.example{break-inside:avoid}.feature .cmd{margin:6px 0}.feature .grid{margin-top:6px}.feature .chart{max-width:400px}.tile span{font-size:9pt}}
+
+.feature h2{display:block;margin-left:-.5em}
+.feature h3{font-size:17px}
+.feature .example{margin:18px 0 4px}
+.example p,.help{font-size:14px;color:var(--muted)}
+.example .cmd{margin:8px 0}
+.feature details{margin-top:18px}
+.feature details .example{margin-top:12px}
+.feature details h3{font-size:15px}
+.feature details[open]{padding-bottom:4px}
+.feature p,details,dd{overflow-wrap:anywhere}
+.steps{padding:12px 16px;border:1px solid var(--line);border-radius:10px;margin:14px 0;background:#f7fafb}
+.steps p{margin:4px 0}
+.feature .grid{border-top:1px solid var(--line);padding-top:16px}
+.feature .note code{font-family:var(--mono)}
+@media screen and (max-width:740px){.feature h2{font-size:20px}.feature h3{font-size:16px}.tile strong{margin-left:-.4em}nav a{font-size:12px}nav{gap:2px}}
+@media screen and (max-width:430px){nav{display:grid;grid-template-columns:1fr 1fr;text-align:center}html{scroll-padding-top:120px}}
+@media print{details{break-inside:auto}.feature .example{margin:10px 0}.feature h3{font-size:12pt}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="0" y="0" width="32" height="32" rx="8" fill="#00796e"/><path d="M4 18H9L12 9L16 24L20 13L23 18H28" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" fill="none" /></svg>TRACE32<span>TC3xx 操作手册</span></a>
+<nav aria-label="手册目录"><a href="#runtime">（1）执行耗时</a><a href="#dist">（2）耗时分布</a><a href="#period">（3）周期与抖动</a><a href="#trend">（4）变量波形</a></nav>
+<button class="print" type="button" onclick="window.print()"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7V2H15V7 M5 15H2V7H18V15H15M5 12H15V18H5Z" stroke="#254359" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" fill="none" /></svg>打印手册</button>
+</div></header>
+<main class="wrap">
+<div class="hero"><div><div class="eyebrow">TRACE32　/　AURIX TC3xx</div>
+<h1>不停核测量与变量波形</h1>
+<p>按测量目标选一节，复制适合当前场景的命令。图中从 A 到 B 是一次执行的耗时，从 A 到下一次 A 是调用周期。</p></div>
+<svg viewBox="0 0 470 210" role="img" aria-label="A 到 B 是执行耗时，A 到下一次 A 是调用周期"><defs><pattern id="scope" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22V0H22" fill="none" stroke="#285064" stroke-width="1"/></pattern></defs><rect x="1" y="1" width="468" height="208" rx="10" fill="url(#scope)"/><rect x="54" y="79" width="96" height="57" rx="0" fill="#175960"/><rect x="315" y="79" width="92" height="57" rx="0" fill="#175960"/>
+<path d="M54 42V166" stroke="#6592a2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" stroke-dasharray="4 4"/><path d="M150 42V166" stroke="#6592a2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" stroke-dasharray="4 4"/><path d="M315 42V166" stroke="#6592a2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" stroke-dasharray="4 4"/><path d="M407 42V166" stroke="#6592a2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" stroke-dasharray="4 4"/>
+<path d="M12 136H54V79H150V136H315V79H407V136H454" stroke="#67ead4" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none" />
+<path d="M54 39H315 M60 34L54 39L60 44 M309 34L315 39L309 44" stroke="#a7c5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none" />
+<text x="184" y="27" fill="#c7dcff" font-size="16" text-anchor="middle">调用周期</text>
+<path d="M54 162H150 M60 157L54 162L60 167 M144 157L150 162L144 167" stroke="#6ce8d6" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" fill="none" />
+<text x="102" y="188" fill="#8bf2e2" font-size="16" text-anchor="middle">执行耗时</text>
+<text x="54" y="66" fill="#eff9ff" font-size="14" text-anchor="middle">A 入口</text><text x="150" y="66" fill="#eff9ff" font-size="14" text-anchor="middle">B 终点</text><text x="315" y="66" fill="#eff9ff" font-size="14" text-anchor="middle">下一次 A</text>
+<text x="452" y="190" fill="#acc7d4" font-size="13" text-anchor="end">时间 →</text></svg></div>
+
+<div class="tiles"><a href="#runtime" class="tile"><svg viewBox="0 0 220 60" role="img" aria-label="执行耗时示意"><path d="M6 55H214" stroke="#dce7eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><rect x="40" y="16" width="121" height="28" rx="3" fill="#d1f0e9"/><path d="M9 44H40V16H161V44H209" stroke="#057f73" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" /><path d="M40 51h121m-116 -3l-5 3 5 3m111 -6l5 3 -5 3" stroke="#047568" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" fill="none" /><text x="40" y="11" fill="#007469" font-size="12" text-anchor="middle">A</text><text x="161" y="11" fill="#007469" font-size="12" text-anchor="middle">B</text></svg><strong>（1）执行耗时</strong><span>测完整函数，或测一段代码。</span></a><a href="#dist" class="tile"><svg viewBox="0 0 220 60" role="img" aria-label="耗时分布示意"><path d="M6 55H214" stroke="#dce7eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><rect x="11" y="44" width="13" height="9" rx="2" fill="#336abe"/><rect x="28" y="29" width="13" height="24" rx="2" fill="#336abe"/><rect x="45" y="7" width="13" height="46" rx="2" fill="#336abe"/><rect x="62" y="21" width="13" height="32" rx="2" fill="#336abe"/><rect x="79" y="36" width="13" height="17" rx="2" fill="#336abe"/><rect x="96" y="45" width="13" height="8" rx="2" fill="#336abe"/><rect x="113" y="48" width="13" height="5" rx="2" fill="#8eb4e6"/><rect x="130" y="42" width="13" height="11" rx="2" fill="#8eb4e6"/><rect x="147" y="29" width="13" height="24" rx="2" fill="#8eb4e6"/><rect x="164" y="36" width="13" height="17" rx="2" fill="#8eb4e6"/><rect x="181" y="44" width="13" height="9" rx="2" fill="#8eb4e6"/><rect x="198" y="48" width="13" height="5" rx="2" fill="#8eb4e6"/></svg><strong>（2）耗时分布</strong><span>大多数调用有多快？最慢的一次呢？</span></a><a href="#period" class="tile"><svg viewBox="0 0 220 60" role="img" aria-label="调用周期与抖动示意"><path d="M6 55H214" stroke="#dce7eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><path d="M8 42H25V15H47V42H98V15H120V42H175V15H197V42H211" stroke="#8554ad" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" /><path d="M25 51H175M25 47V55M98 47V55M175 47V55" stroke="#8554ad" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" fill="none" /><text x="62" y="34" fill="#75529e" font-size="13" text-anchor="middle">T₁</text><text x="138" y="34" fill="#75529e" font-size="13" text-anchor="middle">T₂</text></svg><strong>（3）周期与抖动</strong><span>两次开始之间隔多久？</span></a><a href="#trend" class="tile"><svg viewBox="0 0 220 60" role="img" aria-label="变量波形示意"><path d="M6 55H214" stroke="#dce7eb" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><path d="M8 41H34V29H60V36H87V9H116V20H141V17H165V30H189V26H212" stroke="#098479" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" /><path d="M8 22H23V15H47V20H71V30H101V44H134V38H152V49H183V40H211" stroke="#406fc6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none" /></svg><strong>（4）变量波形</strong><span>看一个变量，或对比多条曲线。</span></a></div>
+<section class="panel" id="start"><h2>开始前，先切换到脚本目录</h2>
+<p>在 TRACE32 中连接板子，加载与板上程序对应的符号文件（.elf），选择第 0 核（Core 0）并保持程序运行。把下面这行粘贴到底部命令行，按回车。</p>
+<div class="cmd"><code>CD D:/GG/Tool_Gp/t32mcp/lauterbach-skills/gp-trace32-measure-tc3xx/scripts</code><button class="copy" type="button" aria-label="复制命令 CD D:/GG/Tool_Gp/t32mcp/lauterbach-skills/gp-trace32-measure-tc3xx/scripts"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div>
+<p class="small">接下来每次只执行一个功能。<code>DO</code> 表示运行脚本。<code>5.s</code> 表示 5 秒，<code>1.ms</code> 表示 1 毫秒。前两项用芯片内置计数器（BMC）计时。结果中的 <code>us</code> 或 µs 表示微秒，1000 微秒等于 1 毫秒。</p>
+<div class="note">所有测量都保持程序运行。带 <code>snoop</code> 的命令和变量波形共用 TRACE32 的采样工具（SNOOPer），会覆盖之前的采样记录和设置。请先保存数据，采集期间不要切换核或改断点。</div></section>
+<section id="runtime" class="feature panel"><h2>（1）执行耗时 · 一次调用或 A 到 B</h2>
+<p>测整个函数就填函数名，测一段代码就填起点 A 和终点 B 的指令地址。两种测法都计入子函数、中断和抢占耗时。</p>
+<div class="example"><h3>按函数名测一次</h3><p>从函数入口开始，到执行返回指令之前结束。把示例中的函数名换成自己的即可。</p>
+<div class="cmd"><code>DO measure.cmm Gp_IoMcuAdc_MainFunction</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm Gp_IoMcuAdc_MainFunction"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="example"><h3>按两个地址测一次</h3><p>从 A 指令开始，到 B 指令执行前结束。下面的 A 是示例程序中 ADC 函数的入口，B 是调用它的代码接下来要执行的指令，因此也计入函数返回过程。</p>
+<div class="cmd"><code>DO measure.cmm 0x8010943C 0x800DA7AE</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm 0x8010943C 0x800DA7AE"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="note"><b>地址需要按当前程序核对。</b> 两个地址用空格隔开，可以写成 <code>0x8010943C</code> 或 <code>P:0x8010943C</code>。同一个核上每经过一次 A，都应经过一次对应的 B。不要把递归入口或其他路径也会经过的地址当作终点。</div>
+<div class="example"><h3>连续测 10 次，比较最快和最慢</h3><p>末尾的 10 是有效调用次数，可填 1～8192。下面用两个地址演示，把它们换成函数名也可以。</p>
+<div class="cmd"><code>DO measure.cmm 0x8010943C 0x800DA7AE 10</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm 0x8010943C 0x800DA7AE 10"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="example"><h3>只看 1 秒内的平均耗时</h3><p>这里的 nostop 表示按时间窗口计算平均值。默认 1 秒，最长 60 秒。这条命令不显示每次调用的分布。</p>
+<div class="cmd"><code>DO measure.cmm Gp_Mux_MainFunction nostop 1.s</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm Gp_Mux_MainFunction nostop 1.s"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<p class="small">按次数测量时，脚本先用一次稳定读数建立基准，再等待完整调用。因此，即使只测一次，也需要代码重复执行。</p>
+<div class="grid"><div><h3>结果看哪里</h3><p>在自动打开的 <code>BMC_TIME</code> 结果窗口中，找到 <b>Last</b> 这一行，读最右边 <b>us</b> 列的数字。例如 <b>2.163</b> 表示这次用了 2.163 微秒。</p><p>计时包含子函数、中断，以及被更高优先级任务打断的时间。开始执行前的排队时间不计入。</p></div>
+<figure class="chart"><svg viewBox="0 0 450 135" role="img" aria-label="执行两微秒，被中断八微秒，继续执行一微秒，总耗时十一微秒"><g fill="#087e73"><rect x="16" y="40" rx="4" width="74" height="39"/><rect x="397" y="40" rx="4" width="37" height="39"/></g><rect x="92" y="40" width="303" height="39" fill="#a95b10" rx="4"/><g font-size="15" text-anchor="middle" fill="#153547"><text x="53" y="26">执行</text><text x="243" y="26">处理中断</text><text x="409" y="26">继续执行</text><g fill="white"><text x="53" y="65">2 µs</text><text x="243" y="65">8 µs</text><text x="415" y="65">1</text></g><path d="M16 87v9h418v-9" stroke="#536e7c" fill="none"/><text x="225" y="121">总耗时 2 + 8 + 1 = 11 微秒</text></g></svg><figcaption>计时示意。中断占用的 8 微秒也计入本次耗时。</figcaption></figure></div>
+
+<p class="help"><b>Min / Max / Average</b> 分别是最短、最长和平均耗时。<b>Estimate</b> 表示平均值使用了估算的调用次数，需要核对计数依据。</p>
+<details><summary>检查函数、地址和返回位置</summary>
+<p>在命令末尾加 <code>check</code> 只检查测点和断点冲突，不启动采集。核对显示的 A、B 和计数变量。检查通过后，仍需确保运行时会经过这些位置。</p>
+<div class="cmd"><code>DO measure.cmm Gp_IoMcuAdc_MainFunction check</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm Gp_IoMcuAdc_MainFunction check"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div>
+<div class="cmd"><code>DO measure.cmm 0x8010943C 0x800DA7AE check</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm 0x8010943C 0x800DA7AE check"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div>
+<p>普通函数以返回指令（RET）为终点，最多支持 8 个出口，实际数量受芯片资源限制。如果编译器把函数结尾优化成跳转，可能找不到完整的返回路径。这时可以改用明确的两个地址。</p>
+<p>本工程的第 0 核周期任务可能没有返回指令。脚本会检查最后一条跳转，计时到跳往 <code>Os_TerminateTask</code> 之前。Pmic01 则会找到调用者中紧随调用指令的地址。</p>
+<div class="cmd"><code>DO measure.cmm Os_Entry_OsTask_Core0_SchTab_10ms_Offset1ms</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm Os_Entry_OsTask_Core0_SchTab_10ms_Offset1ms"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div>
+</details>
+<details><summary>函数很久才调用一次，怎么延长等待时间？</summary>
+<p>下面连续测 10 次，等待基准和每个有效样本各允许 5000 毫秒。<code>timeout_ms</code> 默认 1000 毫秒，可设 10～10000 毫秒。超时后未采满的结果不能当作完整统计。</p>
+<div class="cmd"><code>DO measure.cmm Gp_Pmic01_MainFunction 10 timeout_ms=5000</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm Gp_Pmic01_MainFunction 10 timeout_ms=5000"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div>
+</details></section>
+<section id="dist" class="feature panel"><h2>（2）耗时分布 · 找出较慢的调用</h2>
+<p>在测量命令里加 <code>dist</code>，脚本会把每次耗时从短到长排列，显示不同区间各有多少次。中断造成的长调用也会保留。下面三种采集方式都不停核，都可以填函数名或两个地址。</p>
+<div class="example"><h3>按时长连续采样 · 推荐</h3><p>用 snoop 连续读取硬件计时值和调用次数。下面采集 5 秒，适合每 1 毫秒就执行一次的函数。限 TC38x 第 0 核，需要可靠的计次变量。</p>
+<div class="cmd"><code>DO measure.cmm dist Gp_IoMcuAdc_MainFunction snoop 5.s</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm dist Gp_IoMcuAdc_MainFunction snoop 5.s"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="example"><h3>看 A 到 B 的耗时分布</h3><p>把函数名换成起点和终点。以下地址沿用第（1）节的程序版本，换程序后请先检查。</p>
+<div class="cmd"><code>DO measure.cmm dist 0x8010943C 0x800DA7AE snoop 5.s</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm dist 0x8010943C 0x800DA7AE snoop 5.s"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<p class="small">使用 snoop 时默认采集 1 秒，范围 1 毫秒～8 秒。统计分布至少需要 2 次有效调用，最多统计 8192 次。期间发生的中断和抢占也计入耗时。</p>
+<div class="example"><h3>指定有效次数 · 采满 100 次</h3><p>适合明确需要多少个样本的场景。调试器会反复读取计数值，这叫轮询。调用频繁时可能跳过一些样本，100 次有效调用不一定连续。</p>
+<div class="cmd"><code>DO measure.cmm dist Gp_IoMcuAdc_MainFunction 100</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm dist Gp_IoMcuAdc_MainFunction 100"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="example"><h3>保留上次波形 · 轮询 5 秒</h3><p>需要保留采样工具中的波形时，按时长轮询。与第（1）节的窗口平均相比，这里有 dist，会分别统计能确认的单次耗时。默认 1 秒，最长 60 秒。</p>
+<div class="cmd"><code>DO measure.cmm dist Gp_IoMcuAdc_MainFunction nostop 5.s</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm dist Gp_IoMcuAdc_MainFunction nostop 5.s"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="grid"><div><h3>先看采到了多少次，再看慢调用</h3>
+<dl><div><dt>Samples</dt><dd>能单独确认耗时的调用次数。</dd></div>
+<div><dt>Average</dt><dd>这些调用平均用了多久。</dd></div>
+<div><dt>P50 / P95 / P99</dt><dd>把耗时从短到长排好。以 100 次为例，分别看第 50、95、99 次的耗时。</dd></div>
+<div><dt>Max</dt><dd>这批有效样本中最慢的一次。</dd></div></dl></div>
+<figure class="chart"><svg viewBox="0 0 465 206" role="img" aria-label="第 0 核实测，199 次有效调用按执行耗时由短到长分为十组"><text x="15" y="19" font-size="14" fill="#486075">调用次数</text><g font-size="14" fill="#142e40" text-anchor="middle"><g><title>第 1 组，上限 2.077 微秒，共 32 次</title><rect x="36" y="70.76" width="30" height="90.24" fill="#087e73" rx="3"/><text x="51" y="63.76">32</text></g><g><title>第 2 组，上限 2.093 微秒，共 43 次</title><rect x="77" y="39.74" width="30" height="121.26" fill="#087e73" rx="3"/><text x="92" y="32.74">43</text></g><g><title>第 3 组，上限 2.110 微秒，共 15 次</title><rect x="118" y="118.70" width="30" height="42.30" fill="#087e73" rx="3"/><text x="133" y="111.70">15</text></g><g><title>第 4 组，上限 2.127 微秒，共 17 次</title><rect x="159" y="113.06" width="30" height="47.94" fill="#087e73" rx="3"/><text x="174" y="106.06">17</text></g><g><title>第 5 组，上限 2.143 微秒，共 22 次</title><rect x="200" y="98.96" width="30" height="62.04" fill="#087e73" rx="3"/><text x="215" y="91.96">22</text></g><g><title>第 6 组，上限 2.160 微秒，共 22 次</title><rect x="241" y="98.96" width="30" height="62.04" fill="#087e73" rx="3"/><text x="256" y="91.96">22</text></g><g><title>第 7 组，上限 2.177 微秒，共 19 次</title><rect x="282" y="107.42" width="30" height="53.58" fill="#087e73" rx="3"/><text x="297" y="100.42">19</text></g><g><title>第 8 组，上限 2.193 微秒，共 22 次</title><rect x="323" y="98.96" width="30" height="62.04" fill="#087e73" rx="3"/><text x="338" y="91.96">22</text></g><g><title>第 9 组，上限 2.210 微秒，共 5 次</title><rect x="364" y="146.90" width="30" height="14.10" fill="#087e73" rx="3"/><text x="379" y="139.90">5</text></g><g><title>第 10 组，上限 2.223 微秒，共 2 次</title><rect x="405" y="155.36" width="30" height="5.64" fill="#087e73" rx="3"/><text x="420" y="148.36">2</text></g></g><path d="M26 161H450" stroke="#849ca8"/><g font-size="14" fill="#486075"><text x="27" y="186">短　2.063 µs</text><text x="450" y="186" text-anchor="end">2.223 µs　长</text></g></svg>
+<figcaption>同一函数另一次 1 秒实测，共 199 次有效调用。越靠右耗时越长，柱子越高表示次数越多。</figcaption></figure></div>
+<div class="note tip"><b>怎么判断慢调用？</b> 上图的 P95 为 2.193 微秒，表示约 95% 的调用在这个时间内完成。最慢一次用了 2.223 微秒。</div>
+<p>若结果出现 <code>PARTIAL</code>，说明只统计了部分调用。<code>Known calls in gaps</code> 是能确认漏掉的调用次数。漏掉的调用中也可能有更慢的情况。</p>
+
+<p class="help"><b>Valid</b> 是能分开统计的调用所占比例。<b>Rejected intervals</b> 是被排除的读取区间数。例如一次读取跨过两次调用，无法知道各自的耗时，就会排除一个区间、漏掉两次调用。<code>Unequal CCNT pairs</code> 只表示两次读取之间计时值发生了变化，不能把它当作漏采次数。</p>
+<div class="steps"><b>为什么高频函数推荐连续采样？</b><p>第 0 核的 Mux 每 1 毫秒调用一次。一次 5 秒对比中，连续采样能单独确认 4965 次调用，漏掉 34 次，有效率 99.32%。轮询确认 3441 次，漏掉 1556 次，有效率 68.86%。这些数字来自不同窗口，实际结果会随调试环境变化。</p></div>
+<details><summary>怎样指定计次变量？</summary>
+<p>计次变量用来确认两次读取之间执行了几次。脚本会自动查找本工程 ADC 的运行计数和第 0 核周期任务的计数。Mux 和 Pmic01 分别借用 1 毫秒和 10 毫秒任务的计数，每周期必须恰好调用一次。</p>
+<p>若需手动指定，在末尾加 <code>counter=变量名</code>。变量应为地址固定、按 4 字节对齐的 32 位无符号累计值，在所测区间每执行一次时恰好加 1。以下示例从调用 ADC 的指令测到它返回，包含调用和返回的开销。</p>
+<div class="cmd"><code>DO measure.cmm dist 0x800DA7AA 0x800DA7AE snoop 5.s counter=Gp_IoMcuAdc_bufDetCore0_ltst.RunCnt_u32</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm dist 0x800DA7AA 0x800DA7AE snoop 5.s counter=Gp_IoMcuAdc_bufDetCore0_ltst.RunCnt_u32"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div>
+<p>第（1）节的检查和实测、这里的三种分布命令都支持这个参数。轮询时还可以用芯片的入口和出口事件计数，但有些调试环境下读数始终为零。无法确认调用次数时，不能根据累计时间推算单次耗时。</p></details>
+<details><summary>离线预览直方图和分组列</summary><p>下面用 10 个模拟样本演示，无需连接板子。<code>Up to (us)</code> 是本组耗时上限，<code>Count</code> 是组内次数，<code>Share</code> 是占比。各组次数相加应等于有效样本数。</p>
+<div class="cmd"><code>DO measure.cmm dist demo</code><button class="copy" type="button" aria-label="复制命令 DO measure.cmm dist demo"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></details></section>
+<section id="period" class="feature panel"><h2>（3）调用周期与抖动 · 观察相邻两次入口</h2>
+<p>调用周期是从一次开始执行到下一次开始执行的时间。每次间隔有长有短，就是抖动。例如每 5 毫秒执行一次的函数，观察 5 秒，预计能看到约 1000 次调用。</p>
+<div class="example"><h3>按函数名观察相邻入口</h3><p>连续采样 5 秒。主要用来检查调用次数和平均周期，适用于 TC38x 的第 0 核。</p>
+<div class="cmd"><code>DO period.cmm Gp_IoMcuAdc_MainFunction snoop 5.s</code><button class="copy" type="button" aria-label="复制命令 DO period.cmm Gp_IoMcuAdc_MainFunction snoop 5.s"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="example"><h3>按入口地址观察</h3><p>也可以填一个指令地址。这里每次到达同一地址就记一次，需选每次调用恰好经过一次的位置。末尾的 10.us 表示希望每 10 微秒读一次。</p>
+<div class="cmd"><code>DO period.cmm 0x8010943C snoop 5.s 10.us</code><button class="copy" type="button" aria-label="复制命令 DO period.cmm 0x8010943C snoop 5.s 10.us"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<p class="small">连续采样默认观察 5 秒，请求间隔默认 10 微秒。采集时长范围为 1 毫秒～60 秒。请求间隔至少 1 微秒，且要短于采集时长。实际读取间隔看结果中的 <code>Sampling mean</code> 和 <code>max</code>。</p>
+<div class="grid"><div><h3>在 PERIOD 窗口看这三项</h3>
+<dl><div><dt>Hits</dt><dd>检测到多少次函数入口。</dd></div><div><dt>Mean period</dt><dd>平均每隔多久开始一次。</dd></div><div><dt>Observed p-p</dt><dd>观察到的最长间隔减去最短间隔，反映间隔的波动幅度。</dd></div></dl></div>
+<figure class="chart"><svg viewBox="0 0 450 145" role="img" aria-label="示意时间轴，三次调用从零、五、十毫秒开始，间隔都是五毫秒"><path d="M12 103H434" stroke="#b3c6d2" fill="none"/><path d="M12 103H35V62H68V103H215V62H248V103H395V62H428V103H434" fill="none" stroke-width="3" stroke="#04786c"/><path d="M35 55V39H215V55 M215 39H395V55" fill="none" stroke="#2459af" stroke-width="2"/><g text-anchor="middle" fill="#214f9c" font-size="16"><text x="125" y="26">5 毫秒</text><text x="305" y="26">5 毫秒</text><text x="35" y="128">0</text><text x="215" y="128">5</text><text x="395" y="128">10 毫秒</text></g></svg><figcaption>3 次开始，得到 2 个间隔。上图只表示时间关系。</figcaption></figure></div>
+<p class="note tip">2026 年 12 月 21 日实测中，5 秒记录到 1000 次调用，得到 999 个间隔，零漏采。平均间隔为 <b>4999.915 微秒</b>，接近预期的 5 毫秒。</p>
+<p>采样工具只能估计函数开始的时刻。读数间隔偶尔变长，也会使相邻两次看起来一长一短。这里适合检查调用次数和平均周期，不能单凭波动值判断任务是否真的延迟了几微秒。</p>
+<div class="example"><h3>保留其他波形，按预期周期比较</h3><p>用轮询观察 5 秒，和预期的 5 毫秒周期比较。最后一个参数是预期周期，可以省略。最大偏差表示某次间隔离预期值最远有多少。</p>
+<div class="cmd"><code>DO period.cmm Gp_IoMcuAdc_MainFunction 5.s 5.ms</code><button class="copy" type="button" aria-label="复制命令 DO period.cmm Gp_IoMcuAdc_MainFunction 5.s 5.ms"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<details><summary>没有命中，怎样检查入口？</summary><p>加 <code>check</code> 检查第一条指令和下一条执行位置。无法确定下一条位置时，改选一条每次调用必经、只经过一次的普通指令。结果中的 <code>Gaps</code> 表示无法分辨相邻调用的空档数，<code>Hits in gaps</code> 表示这些空档包含的入口次数。出现空档时会标记 <code>PARTIAL</code>，跳过无法确定的间隔。</p>
+<div class="cmd"><code>DO period.cmm Gp_IoMcuAdc_MainFunction check</code><button class="copy" type="button" aria-label="复制命令 DO period.cmm Gp_IoMcuAdc_MainFunction check"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></details>
+<details><summary>需要分辨几微秒的抖动，有硬件跟踪授权时怎样测？</summary>
+<p>芯片的跟踪模块（miniMCDS）能给函数入口记录时间戳。新采集需要有效授权或试用资格、TC38x 第 0 核、空闲的 8 KB 片上记录区和可用时钟。它会覆盖上次片上跟踪数据，建议先保存记录。在 R.2020.09 中可通过 <code>LICENSE.List</code> 检查 TriCore-MCDS 授权。未授权时可能提示 5 分钟试用限制，试用到期后无法继续采集或解码。</p>
+<div class="example"><h3>采集新的入口时间戳</h3><p>下面请求跟踪 2 秒。记录区满后会覆盖较早的数据，应核对实际保留时长。</p>
+<div class="cmd"><code>DO period.cmm Gp_IoMcuAdc_MainFunction trace 2.s</code><button class="copy" type="button" aria-label="复制命令 DO period.cmm Gp_IoMcuAdc_MainFunction trace 2.s"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<p class="note tip">2026 年 12 月 21 日，试用有效时实采 2 秒得到 400 个周期，平均 5000.001 微秒，峰峰值 3.460 微秒。试用到期后脚本报告授权与采集失败，须有有效授权或试用才能重新采集。</p>
+<div class="example"><h3>分析已有时间戳</h3><p>省略时长，直接分析已有且带时间戳的程序跟踪数据。将跟踪方法设为 NONE 或无可用记录时，脚本提示先采集或加载程序跟踪数据。结果查看地址间隔统计窗口中的样本数及分布。</p>
+<div class="cmd"><code>DO period.cmm Gp_IoMcuAdc_MainFunction trace</code><button class="copy" type="button" aria-label="复制命令 DO period.cmm Gp_IoMcuAdc_MainFunction trace"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+</details></section>
+<section id="trend" class="feature panel"><h2>（4）变量波形 · 单路、叠加或分窗</h2>
+<p>横轴表示时间，纵轴表示变量值。只关心一个变量时看单路，比较相同单位的变量时叠加，单位或数值相差很大时分窗。</p>
+<div class="example"><h3>单路 · 看第 0 核负载</h3><p>记录一个变量 5 秒。末尾的 1.ms 表示希望每隔 1 毫秒读取一次。换成自己的变量名即可观察其他数据。</p>
+<div class="cmd"><code>DO trend.cmm Gp_CpuLoadMonitor_rtCpuLoadCore0_vtst.CpuLoad_u32 5.s 1.ms</code><button class="copy" type="button" aria-label="复制命令 DO trend.cmm Gp_CpuLoadMonitor_rtCpuLoadCore0_vtst.CpuLoad_u32 5.s 1.ms"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="example"><h3>叠加 · 在同一张图里比较两个核</h3><p>多个变量名之间用空格分开。下面把第 0 核和第 1 核的负载画在同一张图里。</p>
+<div class="cmd"><code>DO trend.cmm Gp_CpuLoadMonitor_rtCpuLoadCore0_vtst.CpuLoad_u32 Gp_CpuLoadMonitor_rtCpuLoadCore1_vtst.CpuLoad_u32 5.s 1.ms</code><button class="copy" type="button" aria-label="复制命令 DO trend.cmm Gp_CpuLoadMonitor_rtCpuLoadCore0_vtst.CpuLoad_u32 Gp_CpuLoadMonitor_rtCpuLoadCore1_vtst.CpuLoad_u32 5.s 1.ms"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="example"><h3>分窗 · 上面看负载，下面看任务耗时</h3><p>加 split 就能分窗。@core0 是本工程给这两个变量起的组合名，两个窗口可以联动缩放。</p>
+<div class="cmd"><code>DO trend.cmm split @core0 5.s 1.ms</code><button class="copy" type="button" aria-label="复制命令 DO trend.cmm split @core0 5.s 1.ms"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="grid"><div><h3>沿着同一时间点上下对照</h3><p>横轴从左到右表示时间。上图是第 0 核的负载，下图是 10 毫秒任务最近一次的执行耗时。两条线一起升高，说明这段时间内两项读数都变大了。</p>
+<p>按本工程的换算方式，负载读数 <span class="answer">3297</span> 对应 <span class="answer">32.97%</span>。下图如果显示 1000 微秒，就表示该次任务用了 1 毫秒。</p></div>
+<figure class="chart"><svg viewBox="0 0 480 205" role="img" aria-label="示意图，上方是第 0 核负载，下方是任务耗时。"><rect x="12" y="30" width="454" height="62" rx="3" fill="#edf4f7"/><text x="13" y="20" fill="#047666" font-size="15" text-anchor="start">第 0 核负载（原始值）</text><rect x="12" y="118" width="454" height="62" rx="3" fill="#edf4f7"/><text x="13" y="108" fill="#2758a4" font-size="15" text-anchor="start">10 ms 任务执行时间（µs）</text><path d="M14 30v62m0 26v62" stroke="#cddde4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><text x="14" y="200" fill="#52697b" font-size="13" text-anchor="middle">0 s</text><path d="M104 30v62m0 26v62" stroke="#cddde4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><text x="104" y="200" fill="#52697b" font-size="13" text-anchor="middle">1 s</text><path d="M194 30v62m0 26v62" stroke="#cddde4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><text x="194" y="200" fill="#52697b" font-size="13" text-anchor="middle">2 s</text><path d="M284 30v62m0 26v62" stroke="#cddde4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><text x="284" y="200" fill="#52697b" font-size="13" text-anchor="middle">3 s</text><path d="M374 30v62m0 26v62" stroke="#cddde4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><text x="374" y="200" fill="#52697b" font-size="13" text-anchor="middle">4 s</text><path d="M464 30v62m0 26v62" stroke="#cddde4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" fill="none" /><text x="464" y="200" fill="#52697b" font-size="13" text-anchor="middle">5 s</text><path d="M14 72H69V60H120V64H155V46H215V54H270V73H331V69H374V47H415V57H464" stroke="#008578" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none" /><path d="M14 165H40V158H67V163H85V134H93V156H132V146H147V160H170V151H202V158H228V135H250V161H283V157H302V164H341V147H358V152H395V160H418V140H439V163H464" stroke="#386bc5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none" /></svg><figcaption>波形示意。两个窗口可以一起缩放。</figcaption></figure></div>
+
+<details><summary>自己选两个变量分窗，或用工程里的其他组合</summary>
+<p>把 <code>@core0</code> 展开成两个变量名，就是下方的写法。要看其他变量，可以直接替换其中一个或两个名字。</p>
+<div class="cmd"><code>DO trend.cmm split Gp_CpuLoadMonitor_rtCpuLoadCore0_vtst.CpuLoad_u32 Gp_TaskTimeMon_rtMonDataCore0_vatst[3].TimeData_ptst.TaskRunTimeUs_f32 5.s 1.ms</code><button class="copy" type="button" aria-label="复制命令 DO trend.cmm split Gp_CpuLoadMonitor_rtCpuLoadCore0_vtst.CpuLoad_u32 Gp_TaskTimeMon_rtMonDataCore0_vatst[3].TimeData_ptst.TaskRunTimeUs_f32 5.s 1.ms"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div>
+<div class="example"><h3>四核负载叠加</h3><p>@cpu 代表四个核的负载，记录 10 秒，每 10 毫秒请求一次。</p>
+<div class="cmd"><code>DO trend.cmm @cpu 10.s 10.ms</code><button class="copy" type="button" aria-label="复制命令 DO trend.cmm @cpu 10.s 10.ms"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+<div class="example"><h3>三个任务分窗</h3><p>@tasks 代表第 0 核的 1、5、10 毫秒任务耗时。</p>
+<div class="cmd"><code>DO trend.cmm split @tasks 5.s 100.us</code><button class="copy" type="button" aria-label="复制命令 DO trend.cmm split @tasks 5.s 100.us"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div></div>
+</details>
+<details><summary>检查变量、设置采样间隔和排查波形不变</summary>
+<p>在变量名前加 <code>check</code> 只检查名称、地址和参数。与 <code>split</code> 一起用时，把 <code>check</code> 放在前面。</p>
+<div class="cmd"><code>DO trend.cmm check split @core0 5.s 1.ms</code><button class="copy" type="button" aria-label="复制命令 DO trend.cmm check split @core0 5.s 1.ms"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="10" height="10" rx="2"/><path d="M12 4V2H2V12H4"/></svg><span>复制</span></button></div>
+<ul><li>支持 1～16 个地址各不相同的变量。每个变量占 1、2 或 4 字节，包括 4 字节浮点数。结构体和数组要选到具体成员。12 路及以上自动分窗。</li>
+<li>省略时间时，默认记录 1 秒，请求间隔为 100 微秒。各通道依次读取，实际间隔可能更长。即使读得很快，每 10 毫秒才更新的变量也会连续出现相同读数。</li>
+<li>在 <code>SNOOPer.List</code> 窗口核对同一个地址的相邻记录。预计记录量超过 200 万条时，缩短时长、增大间隔或减少变量。</li></ul></details></section>
+<footer><div class="row"><span>TRACE32　·　TC3xx 不停核测量手册 · <a href="results/ReadMe_regression_20261221.txt">实板回归记录（2026-12-21）</a></span><a href="#top">回到顶部 ↑</a></div></footer></main>
+<script>
+document.querySelectorAll('.copy').forEach(button=>{
+ button.addEventListener('click',async()=>{
+  const code=button.previousElementSibling, label=button.querySelector('span');
+  let ok=false;
+  try{await navigator.clipboard.writeText(code.textContent);ok=true}
+  catch{
+   const sel=window.getSelection(),range=document.createRange();
+   range.selectNodeContents(code);sel.removeAllRanges();sel.addRange(range);
+   try{ok=document.execCommand('copy')}catch{}
+   if(ok)sel.removeAllRanges()
+  }
+  label.textContent=ok?'已复制':'已选中';
+  button.classList.toggle('ok',ok);
+  clearTimeout(button._reset);
+  button._reset=setTimeout(()=>{label.textContent='复制';button.classList.remove('ok')},1800);
+ })
+});
+const anchors=[...document.querySelectorAll('nav a')];
+function update(){
+ const current=anchors.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=115).pop();
+ anchors.forEach(a=>a.classList.toggle('active',a===current))
+}
+window.addEventListener('scroll',update,{passive:true});update();
+let closed=[];
+window.addEventListener('beforeprint',()=>{closed=[...document.querySelectorAll('details:not([open])')];closed.forEach(d=>d.open=true)});
+window.addEventListener('afterprint',()=>{closed.forEach(d=>d.open=false)});
+</script>
+</body>
+</html>

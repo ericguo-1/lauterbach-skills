@@ -1,0 +1,11 @@
+; Template for a lbtest test selection.
+; Copy this file to the config directory and rename it to cfg_<name>.sel
+; to configure the test case test_<name>.cmm.
+;
+; One selector per line, comments start with ";" or "//":
+; - Scenario_<name>  : run this scenario
+; - !Scenario_<name> : skip this scenario
+; If at least one scenario is selected explicitly, all others are skipped implicitly.
+
+; Scenario_example
+; !Scenario_disabled

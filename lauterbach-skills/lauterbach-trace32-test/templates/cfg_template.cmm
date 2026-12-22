@@ -1,0 +1,10 @@
+; Template for a lbtest configuration.
+; Copy this file to the config directory and rename it:
+; - cfg.cmm:            executed once before all test cases
+; - cfg_<name>.cmm:     executed before the test case test_<name>.cmm
+;
+; A typical configuration sets up the debugged system, e.g.:
+
+; SYStem.CPU ARM
+; SYStem.Up
+; sYmbol.Loader "application.elf" /nocode

@@ -1,0 +1,98 @@
+; Template for a lbtest test case.
+; Copy this file to the test working directory and rename it to test_<name>.cmm.
+; lbtest discovers and runs every file starting with "test_".
+; The example scenarios need no target. Replace them with your own.
+
+; Mandatory preamble: hand control over to lbtest
+GOSUB AutoRunAllScenarios
+
+; Called once before the first scenario (remove if not needed):
+SUBROUTINE SetupTestScript
+(
+  GLOBAL &counter
+  &counter=0.
+  RETURN
+)
+
+; Called before every scenario (remove if not needed):
+SUBROUTINE SetupTestScenario
+(
+  &counter=&counter+1.
+  RETURN
+)
+
+; Called after every scenario (remove if not needed):
+SUBROUTINE TearDownTestScenario
+(
+  RETURN
+)
+
+; Called once after the last scenario (remove if not needed):
+SUBROUTINE TearDownTestScript
+(
+  PUTS "scenarios run: &counter"
+  RETURN
+)
+
+; Boolean assertions
+SUBROUTINE Scenario_boolean
+(
+  A_TRUE 1.<2.
+  A_FALSE 2.<1. "optional fail message"
+  RETURN
+)
+
+; Equality: both arguments must have the same type, use A_NUM_EQ for 16. vs. 0x10
+SUBROUTINE Scenario_equality
+(
+  A_EQUALS 0x10 0x10
+  A_UNEQUAL "abc" "xyz"
+  RETURN
+)
+
+; Numerical assertions, decimal, hex and binary values
+SUBROUTINE Scenario_numeric
+(
+  A_NUM_EQ 16. 0x10
+  A_NUM_NE 0y101 6.
+  A_NUM_GT 3. 2.
+  A_NUM_GE &counter 1.
+  A_NUM_LT 0x1 0x2
+  A_NUM_LE 2. 2.
+  RETURN
+)
+
+; String assertions
+SUBROUTINE Scenario_string
+(
+  A_STR_EQ "abc" STRing.LoWeR("ABC")
+  A_STR_NE "abc" "ABC"
+  A_STR_Z ""
+  A_STR_N OS.PresentWorkingDirectory()
+  RETURN
+)
+
+; File comparison: reference file against a file written by the test
+SUBROUTINE Scenario_file
+(
+  ; A_FILE_EQ "reference.txt" "actual.txt" "/IgnoreSpace"
+  RETURN "NOT_EXEC"
+)
+
+; Command execution: passes or raises an error
+SUBROUTINE Scenario_execution
+(
+  A_X_PASS PRINT "hello"
+  A_X_FAIL NoSuchCommand
+  RETURN
+)
+
+; Return values: PASS (also the default), FAIL or NOT_EXEC (skipped)
+SUBROUTINE Scenario_return_value
+(
+  IF !PRACTICE.FUNCtion.AVAILable(STATE.RUN)
+  (
+    RETURN "NOT_EXEC"
+  )
+  RETURN "PASS"
+)

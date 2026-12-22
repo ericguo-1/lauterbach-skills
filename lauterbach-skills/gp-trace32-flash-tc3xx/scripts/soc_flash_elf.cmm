@@ -1,0 +1,145 @@
+; {
+;   "interface": 1,
+;   "strict": true,
+;   "arguments": {
+;     "elf": {
+;       "pattern": "^[A-Za-z]:[\\\\/][^\"&=;:\\x00-\\x1f<>|?*]+[.][Ee][Ll][Ff]$"
+;     },
+;     "cpu": {
+;       "enum": [
+;         "TC389QP"
+;       ]
+;     },
+;     "mode": {
+;       "enum": [
+;         "program",
+;         "verify"
+;       ],
+;       "optional": true
+;     }
+;   }
+; }
+;
+; Example: {"elf":"D:/build/app.elf","cpu":"TC389QP"}
+
+ERROR.RESet
+ON ERROR JUMPTO failed
+PRinTer.Area
+
+LOCAL &TC_PreFlashCheckConfig
+PRIVATE &line &elf &cpu &mode &phase &prepared &pending
+
+&phase="arguments"
+&pending=FALSE()
+ENTRY %LINE &line
+&elf=STRing.SCANAndExtract("&line","elf=","")
+&cpu=STRing.SCANAndExtract("&line","cpu=","")
+&mode=STRing.SCANAndExtract("&line","mode=","program")
+
+IF ("&elf"=="")||("&cpu"!="TC389QP")
+(
+  PRINT %ERROR "Missing ELF or unsupported CPU. This revision supports TC389QP."
+  JUMPTO rejected
+)
+IF !OS.FILE.EXIST("&elf")
+(
+  PRINT %ERROR "ELF file not found: &elf"
+  JUMPTO rejected
+)
+
+&phase="target"
+IF SYStem.MODE()>=5.
+(
+  IF !CPUIS("TC389QP")
+  (
+    PRINT %ERROR "Connected CPU does not match TC389QP."
+    JUMPTO rejected
+  )
+)
+ELSE
+(
+  IF "&mode"=="verify"
+  (
+    PRINT %ERROR "Verification requires an already attached and halted TC389QP."
+    JUMPTO rejected
+  )
+  SYStem.RESet
+  SYStem.CPU TC389QP
+  CORE.ASSIGN 1. 2. 3. 4.
+  CORE.select 0.
+  SYStem.Up
+)
+
+IF STATE.RUN()
+(
+  IF "&mode"=="verify"
+  (
+    PRINT %ERROR "Verification requires an already halted target."
+    JUMPTO rejected
+  )
+  Break
+)
+
+IF "&mode"=="program"
+(
+  &phase="prepare"
+  ; Reject warnings from the vendor FLASH hook instead of opening its dialog.
+  &TC_PreFlashCheckConfig="WDEFAULT=DENY"
+  DO "~~/demo/tricore/flash/tc38x.cmm" CPU=TC389QP DUALPORT=1 PREPAREONLY
+  ; The R.2020.09 demo returns an unquoted token from ENDDO.
+  ENTRY &prepared
+  IF "&prepared"!="PREPARE_WITH_HOOKSCRIPT_DONE"
+  (
+    PRINT %ERROR "Lauterbach flash preparation did not complete."
+    JUMPTO rejected
+  )
+
+  &phase="stage"
+  FLASH.ReProgram 0xA0000000--0xA09FFFFF
+  &pending=TRUE()
+  Data.LOAD.Elf "&elf" 0x80000000--0x809FFFFF /CODEPROG /PHYSLOAD /NoClear /NoRegister /NosYmbol
+  Data.LOAD.Elf "&elf" 0xA0000000--0xA09FFFFF /CODEPROG /PHYSLOAD /NoClear /NoRegister /NosYmbol
+  &phase="commit"
+  FLASH.ReProgram off
+  &pending=FALSE()
+)
+
+&phase="verify"
+Data.LOAD.Elf "&elf" 0x80000000--0x809FFFFF /CODEPROG /PHYSLOAD /DIFF /NoClear /NoRegister /NosYmbol
+IF FOUND()
+(
+  PRINT %ERROR "ELF comparison failed in the cached PFLASH address range."
+  JUMPTO rejected
+)
+Data.LOAD.Elf "&elf" 0xA0000000--0xA09FFFFF /CODEPROG /PHYSLOAD /DIFF /NoClear /NoRegister /NosYmbol
+IF FOUND()
+(
+  PRINT %ERROR "ELF comparison failed in the non-cached PFLASH address range."
+  JUMPTO rejected
+)
+
+IF "&mode"=="program"
+(
+  &phase="symbols"
+  Data.LOAD.Elf "&elf" /NoCODE /SingleLine
+)
+
+PRINT "status=ok mode=&mode cpu=&cpu verify=match"
+PRINT "elf=&elf"
+ON ERROR inherit
+ENDDO
+
+failed:
+(
+  ON ERROR CONTinue
+  PRINT %ERROR "TRACE32 failed at phase=&phase, command: " ERROR.CMDLINE()
+  IF &pending
+    FLASH.ReProgram CANCEL
+)
+
+rejected:
+PRINT %ERROR "status=error mode=&mode phase=&phase"
+PRINT %ERROR "[t32mcp: script failed]"
+ERROR.RESet
+ON ERROR inherit
+ENDDO

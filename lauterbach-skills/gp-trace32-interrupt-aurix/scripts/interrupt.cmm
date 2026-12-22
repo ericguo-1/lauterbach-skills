@@ -1,0 +1,542 @@
+; {"interface":1,"strict":true,"arguments":{"mode":{"enum":["active","all","enabled","pending","overflow","issues","clear","help"],"optional":true},"target":{"enum":["core0","core1","core2","core3","core4","core5","dma"],"optional":true},"module":{"pattern":"^[A-Za-z][A-Za-z0-9_]*$","optional":true}}}
+; AURIX TC2xx/TC3xx SRC snapshot. Explicit clear mode writes IOVCLR only.
+; DO interrupt.cmm [active|all|enabled|pending|overflow|issues|clear] [core0..core5|dma] [module]
+; DO interrupt.cmm core0 pending
+; DO interrupt.cmm CAN
+
+LOCAL &profile &allowed &routes &tosMask &expectedRows
+LOCAL &args &token &key &item &mode &target &module &i &ch &dir
+LOCAL &line &address &name &guard &previousAddress &open &stage
+LOCAL &running &core &start &elapsed &raw &priority &sre &tos &route &srr &iov
+LOCAL &scanned &scope &enabled &pending &overflow &disabledPending &enabledOverflow &zeroPriority
+LOCAL &badTarget &shared &shown &matches &show &flags &seen &duplicates &isShared &isCpu &rowIndex &aliases &aliasName
+LOCAL &errorAddress &errorName
+LOCAL &clearStarted &clearRequested &clearWrites &clearZero &clearStill &clearSkipped
+LOCAL &afterScope &afterEnabledIov &afterDisabledIov &oldRaw &newRaw &controlAddress &accessAddress &masterMask
+
+ENTRY %LINE &args
+&mode=""
+&target=""
+&module=""
+&open=FALSE()
+&clearStarted=FALSE()
+&stage="arguments"
+&errorAddress=""
+&errorName=""
+&args=STRing.TRIM("&args")
+ON ERROR JUMPTO fault
+
+WHILE "&args"!=""
+(
+  &token=STRing.LOWER(STRing.SPLIT("&args"," ",0.))
+  &args=STRing.TRIM(STRing.MID("&args",STRing.LENgth("&token"),STRing.LENgth("&args")))
+  &key=""
+  &item="&token"
+  IF STRing.SCAN("&token","=",0.)!=-1.
+  (
+    ; t32mcp passes each key=value token in quotes. SCANAndExtract
+    ; removes those quotes; positional command-line parameters still work.
+    &item=STRing.SCANAndExtract("&token","mode=","")
+    IF "&item"!=""
+      &key="mode"
+    ELSE
+    (
+      &item=STRing.SCANAndExtract("&token","target=","")
+      IF "&item"!=""
+        &key="target"
+      ELSE
+      (
+        &item=STRing.SCANAndExtract("&token","module=","")
+        IF "&item"!=""
+          &key="module"
+      )
+    )
+    IF "&key"==""
+      GOTO usage
+  )
+  IF ("&item"=="help")&&("&key"=="")
+    GOTO usage
+  IF ("&key"=="mode")||(("&key"=="")&&STRing.SCAN("|active|all|enabled|pending|overflow|issues|clear|help|","|&item|",0.)!=-1.)
+  (
+    IF ("&mode"!="")||(STRing.SCAN("|active|all|enabled|pending|overflow|issues|clear|help|","|&item|",0.)==-1.)
+      GOTO usage
+    &mode="&item"
+  )
+  ELSE IF ("&key"=="target")||(("&key"=="")&&STRing.SCAN("|core0|core1|core2|core3|core4|core5|dma|","|&item|",0.)!=-1.)
+  (
+    IF ("&target"!="")||(STRing.SCAN("|core0|core1|core2|core3|core4|core5|dma|","|&item|",0.)==-1.)
+      GOTO usage
+    IF "&item"=="dma"
+      &target="DMA"
+    ELSE
+      &target="CPU"+STRing.MID("&item",4.,1.)
+  )
+  ELSE IF ("&key"=="")||("&key"=="module")
+  (
+    IF "&module"!=""
+      GOTO usage
+    &item=STRing.UPR("&item")
+    IF (STRing.LENgth("&item")==0.)||(STRing.SCAN("ABCDEFGHIJKLMNOPQRSTUVWXYZ",STRing.MID("&item",0.,1.),0.)==-1.)
+      GOTO usage
+    &i=0.
+    WHILE &i<STRing.LENgth("&item")
+    (
+      &ch=STRing.MID("&item",&i,1.)
+      IF STRing.SCAN("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_","&ch",0.)==-1.
+        JUMPTO usage
+      &i=&i+1.
+    )
+    IF STRing.ComPare("&item","SRC_*")
+      &module="&item"
+    ELSE
+      &module="SRC_&item"
+  )
+  ELSE
+    GOTO usage
+)
+IF "&mode"=="help"
+  GOTO usage
+IF "&mode"==""
+(
+  &mode="active"
+  IF "&module"!=""
+    &mode="all"
+)
+
+&stage="select CPU profile"
+IF !SYStem.Up()||(!CPUIS("TC2*")&&!CPUIS("TC3*"))
+(
+  PRINT %ERROR "Connect a supported AURIX TC2xx/TC3xx target first."
+  GOTO done
+)
+&dir=OS.PPD()
+DO "~~~~/../profiles/select.cmm"
+IF "&profile"==""
+(
+  PRINT %ERROR "No matching SRC profile for this device."
+  GOTO done
+)
+IF ("&target"!="")&&("&target"!="DMA")&&(STRing.SCAN("|&routes|","|&target|",0.)==-1.)
+(
+  PRINT %ERROR "Selected interrupt target is unavailable on this CPU profile."
+  GOTO done
+)
+&running=STATE.RUN()
+&core=CORE()
+IF "&mode"=="clear"
+(
+  IF !&running
+  (
+    PRINT %ERROR "Clear IOV requires the application to be running."
+    GOTO done
+  )
+  ; These early SRC variants have an additional BUSY control bit in byte 3.
+  IF CPUIS("TC2D*")||(CPUIS("TC27*")&&(CHIP.STEPping()=="A"))
+  (
+    PRINT %ERROR "IOV clear is not validated for this SRC control-byte layout."
+    GOTO done
+  )
+)
+&start=DATE.UnixTimeUS()
+&scanned=0.
+&scope=0.
+&enabled=0.
+&pending=0.
+&overflow=0.
+&disabledPending=0.
+&enabledOverflow=0.
+&zeroPriority=0.
+&badTarget=0.
+&shared=0.
+&shown=0.
+&aliases=0.
+&seen="|"
+&duplicates="|"
+&previousAddress=0x0
+; Debugger-local storage, never target RAM. Keep one read per SRC and analyze
+; both members of a shared-priority group, including across module filters.
+Var.NEWLOCAL unsigned int[2048.][2.] \GpIrqSnapshot
+Var.NEWLOCAL char[2048.][128.] \GpIrqNames
+&stage="open SRC profile"
+OPEN #101 "&dir/../profiles/&profile.txt" /Read
+&open=TRUE()
+PRINT "AURIX SRC snapshot   Profile &profile   Mode &mode"
+PRINT "Target filter: &target   Module prefix: &module"
+IF "&mode"=="clear"
+  PRINT "Explicit IOV clear; enabled and disabled nodes within the selected scope."
+ELSE
+(
+  PRINT "Read-only external memory access; sequential snapshot."
+  PRINT "SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE"
+)
+&stage="read SRC"
+READ #101 %LINE &line
+WHILE !EOF()
+(
+  &line=STRing.TRIM("&line")
+  IF "&line"!=""
+  (
+    &guard=STRing.SPLIT("&line"," ",2.)
+    IF STRing.SCAN("&allowed","|&guard|",0.)!=-1.
+    (
+      &name=STRing.SPLIT("&line"," ",1.)
+      &item=STRing.SPLIT("&line"," ",0.)
+      &address=ADDRESS.OFFSET(E:&item)
+      &errorName="&name"
+      &errorAddress="&item"
+      IF (&address<0xF0038000)||(&address>=0xF003A000)||((&address%4.)!=0.)||(&address<&previousAddress)
+      (
+        PRINT %ERROR "Invalid or unordered SRC address in the selected profile: &item &name"
+        JUMPTO incomplete
+      )
+      IF &address==&previousAddress
+      (
+        ; Some early derivatives' PER files assign two labels to one physical SRC.
+        ; Preserve both names, read the physical register only once.
+        &rowIndex=&scanned-1.
+        &aliasName=Var.STRing(\GpIrqNames[&rowIndex])
+        &aliasName="&aliasName/&name"
+        IF STRing.LENgth("&aliasName")>=128.
+          JUMPTO incomplete
+        Var.Assign \GpIrqNames[&rowIndex]="&aliasName"
+        &aliases=&aliases+1.
+      )
+      ELSE
+      (
+        &previousAddress=&address
+        GOSUB capture
+      )
+      IF (&scanned%32.)==0.
+      (
+        IF !SYStem.Up()||(STATE.RUN()!=&running)||(CORE()!=&core)
+        (
+          PRINT %ERROR "Target state or selected core changed during scan."
+          JUMPTO incomplete
+        )
+      )
+    )
+  )
+  READ #101 %LINE &line
+)
+CLOSE #101
+&open=FALSE()
+IF !SYStem.Up()||(STATE.RUN()!=&running)||(CORE()!=&core)
+(
+  PRINT %ERROR "Target state or selected core changed during scan."
+  GOTO incomplete
+)
+IF (&scanned==0.)||((&scanned+&aliases)!=&expectedRows)
+(
+  PRINT %ERROR "SRC profile is empty or incomplete for the selected CPU. Verify the profile files."
+  GOTO incomplete
+)
+&elapsed=(DATE.UnixTimeUS()-&start)/1000.0
+IF "&mode"=="clear"
+  GOTO clearIOV
+&stage="analyze snapshot"
+&rowIndex=0.
+WHILE &rowIndex<&scanned
+(
+  &address=Var.VALUE(\GpIrqSnapshot[&rowIndex][0.])
+  &raw=Var.VALUE(\GpIrqSnapshot[&rowIndex][1.])
+  &name=Var.STRing(\GpIrqNames[&rowIndex])
+  &errorName="&name"
+  &errorAddress=FORMAT.HEX(8.,&address)
+  GOSUB render
+  &rowIndex=&rowIndex+1.
+)
+IF !SYStem.Up()||(STATE.RUN()!=&running)||(CORE()!=&core)
+(
+  PRINT %ERROR "Target state or selected core changed during analysis."
+  GOTO incomplete
+)
+PRINTF "Scanned %u SRC nodes  |  Scope %u  |  Displayed %u  |  %.1f ms" &scanned &scope &shown &elapsed
+PRINTF "In scope:    SRC nodes %u  Pending %u  IOV set %u" &scope &pending &overflow
+PRINTF "Enabled SRC:          %u  Pending %u  IOV set %u" &enabled (&pending-&disabledPending) &enabledOverflow
+PRINTF "Disabled SRC:         %u  Pending %u  IOV set %u" (&scope-&enabled) &disabledPending (&overflow-&enabledOverflow)
+PRINTF "Observations: CPU priority 0 %u  Reserved TOS %u  Shared CPU priority nodes %u" &zeroPriority &badTarget &shared
+IF &aliases>0.
+  PRINTF "Map: %u additional labels share a physical SRC address." &aliases
+IF &scope==0.
+  PRINT "No SRC node matched the target/module filter."
+ELSE IF &shown==0.
+  PRINT "No rows matched the requested mode."
+IF &shared>0.
+  PRINT "Shared CPU priorities may be intentional; inspect every source with that target and priority."
+PRINT "Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count."
+GOTO done
+
+capture:
+(
+  ; Read the hardware exactly once and store the result in debugger-local memory.
+  &raw=Data.Long(E:&address)
+  Var.Assign \GpIrqSnapshot[&scanned][0.]=&address
+  Var.Assign \GpIrqSnapshot[&scanned][1.]=&raw
+  Var.Assign \GpIrqNames[&scanned]="&name"
+  &scanned=&scanned+1.
+  GOSUB decode
+  IF (&sre!=0.)&&(&isCpu)&&(&priority!=0.)
+  (
+    IF STRing.SCAN("&seen","|&key|",0.)!=-1.
+    (
+      IF STRing.SCAN("&duplicates","|&key|",0.)==-1.
+        &duplicates="&duplicates&key|"
+    )
+    ELSE
+      &seen="&seen&key|"
+  )
+  RETURN
+)
+
+decode:
+(
+  ; Bit positions are common; the profile supplies the derivative's TOS width and mapping.
+  &priority=&raw&0xFF
+  &sre=(&raw>>10.)&0x1
+  &tos=(&raw>>11.)&(&tosMask)
+  &srr=(&raw>>24.)&0x1
+  &iov=(&raw>>27.)&0x1
+  &route=STRing.SPLIT("&routes","|",&tos)
+  &isCpu=STRing.ComPare("&route","CPU*")
+  &key=""
+  IF &isCpu
+    &key=STRing.MID("&route",3.,1.)+FORMAT.HEX(2.,&priority)
+  RETURN
+)
+
+render:
+(
+  GOSUB decode
+  &isShared=FALSE()
+  ; Look up duplicates in the complete snapshot, independent of the display filters.
+  IF (&sre!=0.)&&(&isCpu)&&(&priority!=0.)
+    &isShared=STRing.SCAN("&duplicates","|&key|",0.)!=-1.
+  GOSUB matchScope
+  IF !&matches
+    RETURN
+  &scope=&scope+1.
+  &enabled=&enabled+&sre
+  &pending=&pending+&srr
+  &overflow=&overflow+&iov
+  IF (&sre!=0.)&&(&iov!=0.)
+    &enabledOverflow=&enabledOverflow+1.
+  &flags=""
+  IF STRing.SCAN("&name","/",0.)!=-1.
+    &flags=" MAP_ALIASES"
+  IF (&srr!=0.)&&(&sre==0.)
+  (
+    &disabledPending=&disabledPending+1.
+    &flags="&flags DISABLED_PENDING"
+  )
+  IF &iov!=0.
+    &flags="&flags OVERFLOW"
+  IF (&sre!=0.)&&(&isCpu)&&(&priority==0.)
+  (
+    &zeroPriority=&zeroPriority+1.
+    &flags="&flags CPU_PRIO_0"
+  )
+  IF (&sre!=0.)&&("&route"=="RESERVED")
+  (
+    &badTarget=&badTarget+1.
+    &flags="&flags RESERVED_TOS"
+  )
+  IF &isShared
+  (
+    &shared=&shared+1.
+    &flags="&flags SHARED_PRIO"
+  )
+  &show=FALSE()
+  IF ("&mode"=="all")||(("&mode"=="active")&&((&sre!=0.)||(&srr!=0.)||(&iov!=0.)))
+    &show=TRUE()
+  IF ("&mode"=="enabled")&&(&sre!=0.)
+    &show=TRUE()
+  IF ("&mode"=="pending")&&(&srr!=0.)
+    &show=TRUE()
+  IF ("&mode"=="overflow")&&(&sre!=0.)&&(&iov!=0.)
+    &show=TRUE()
+  IF ("&mode"=="issues")&&("&flags"!="")
+    &show=TRUE()
+  IF &show
+  (
+    PRINTF "%-26s 0x%08X  0x%08X   %u  %-9s %3u   %u   %u   %u%s" "&name" &address &raw &tos "&route" &priority &sre &srr &iov "&flags"
+    &shown=&shown+1.
+  )
+  RETURN
+)
+
+matchScope:
+(
+  &matches=TRUE()
+  IF ("&target"!="")&&("&target"!="DMA")&&("&target"!="&route")
+    &matches=FALSE()
+  IF ("&target"=="DMA")&&(STRing.SCAN("&route","DMA",0.)==-1.)
+    &matches=FALSE()
+  IF ("&module"!="")&&!STRing.ComPare(STRing.UPR("&name"),"&module*")&&(STRing.SCAN(STRing.UPR("&name"),"/&module",0.)==-1.)
+    &matches=FALSE()
+  RETURN
+)
+
+clearIOV:
+&stage="clear IOV"
+&clearRequested=0.
+&clearWrites=0.
+&clearZero=0.
+&clearStill=0.
+&clearSkipped=0.
+&clearStarted=TRUE()
+&rowIndex=0.
+WHILE &rowIndex<&scanned
+(
+  IF !SYStem.Up()||!STATE.RUN()||(CORE()!=&core)
+    JUMPTO incomplete
+  &address=Var.VALUE(\GpIrqSnapshot[&rowIndex][0.])
+  &raw=Var.VALUE(\GpIrqSnapshot[&rowIndex][1.])
+  &name=Var.STRing(\GpIrqNames[&rowIndex])
+  &errorName="&name"
+  &errorAddress=FORMAT.HEX(8.,&address)
+  GOSUB decode
+  GOSUB matchScope
+  IF (&matches)&&(&iov!=0.)
+  (
+    &clearRequested=&clearRequested+1.
+    GOSUB clearNode
+  )
+  &rowIndex=&rowIndex+1.
+)
+; Confirm the entire selected scope again without clearing newly triggered flags.
+&stage="verify IOV after clear"
+&afterScope=0.
+&afterEnabledIov=0.
+&afterDisabledIov=0.
+&rowIndex=0.
+WHILE &rowIndex<&scanned
+(
+  &address=Var.VALUE(\GpIrqSnapshot[&rowIndex][0.])
+  &name=Var.STRing(\GpIrqNames[&rowIndex])
+  &errorName="&name"
+  &errorAddress=FORMAT.HEX(8.,&address)
+  &raw=Data.Long(E:&address)
+  GOSUB decode
+  GOSUB matchScope
+  IF &matches
+  (
+    &afterScope=&afterScope+1.
+    IF &iov!=0.
+    (
+      IF &sre!=0.
+        &afterEnabledIov=&afterEnabledIov+1.
+      ELSE
+        &afterDisabledIov=&afterDisabledIov+1.
+    )
+  )
+  IF (&rowIndex%32.)==0.
+  (
+    IF !SYStem.Up()||!STATE.RUN()||(CORE()!=&core)
+      JUMPTO incomplete
+  )
+  &rowIndex=&rowIndex+1.
+)
+IF !SYStem.Up()||!STATE.RUN()||(CORE()!=&core)
+  GOTO incomplete
+PRINTF "IOV clear: requested %u  writes %u  verified zero %u  still set after write %u  skipped %u" &clearRequested &clearWrites &clearZero &clearStill &clearSkipped
+PRINTF "Readback scope: %u SRC nodes; IOV set enabled %u  disabled %u" &afterScope &afterEnabledIov &afterDisabledIov
+IF (&clearStill!=0.)||(&afterEnabledIov!=0.)||(&afterDisabledIov!=0.)
+  PRINT "IOV may reassert as requests arrive. Query overflow to inspect enabled sources."
+IF &clearSkipped>0.
+  PRINT "Skipped nodes were already clear, changed scope, or write-protected; inspect the per-node messages."
+PRINT "Clear pass complete. Check enabled IOV again during the desired observation window."
+GOTO done
+
+clearNode:
+(
+  ; Re-read immediately before the one-byte command. Re-evaluate the scope
+  ; when routing was changed since the first snapshot.
+  &oldRaw=Data.Long(E:&address)
+  &raw=&oldRaw
+  GOSUB decode
+  GOSUB matchScope
+  IF !&matches||(&iov==0.)
+  (
+    PRINTF "%-26s 0x%08X skipped (already clear or outside current scope)" "&name" &address
+    &clearSkipped=&clearSkipped+1.
+    RETURN
+  )
+  ; SRC[31:24] contains IOVCLR at bit 28; writing byte 3 with 0x10
+  ; leaves SRPN, SRE, TOS and ECC intact and writes zero to CLRR/SETR/SWSCLR.
+  ; Check the documented external-debug TAG permission for the upper half.
+  IF CPUIS("TC3*")
+  (
+    &accessAddress=0xF0037180+(&tos*8.)
+    &masterMask=0x10000000
+  )
+  ELSE
+  (
+    &accessAddress=0xF00370F4
+    &masterMask=0x00000400
+  )
+  IF (CPUIS("TC2*")||("&route"!="RESERVED"))
+  (
+    IF (Data.Long(E:&accessAddress)&(&masterMask))==0x0
+    (
+      PRINTF "%-26s 0x%08X skipped (SRC control write access protected)" "&name" &address
+      &clearSkipped=&clearSkipped+1.
+      RETURN
+    )
+  )
+  IF !SYStem.Up()||!STATE.RUN()||(CORE()!=&core)
+    JUMPTO incomplete
+  &controlAddress=&address+3.
+  Data.Set E:&controlAddress %Byte 0x10
+  &clearWrites=&clearWrites+1.
+  ; Allow the posted write to become visible before reading the SRC again.
+  WAIT !STATE.RUN() 1.ms
+  IF !SYStem.Up()||!STATE.RUN()||(CORE()!=&core)
+    JUMPTO incomplete
+  &newRaw=Data.Long(E:&address)
+  IF (&newRaw&0x00FFFFFF)!=(&oldRaw&0x00FFFFFF)
+  (
+    PRINTF "%-26s 0x%08X raw 0x%08X -> 0x%08X; configuration or ECC changed" "&name" &address &oldRaw &newRaw
+    PRINT %ERROR "Configuration/ECC changed during clear. Stop the pass."
+    JUMPTO incomplete
+  )
+  IF (&newRaw&0x08000000)==0x0
+  (
+    &clearZero=&clearZero+1.
+    PRINTF "%-26s 0x%08X raw 0x%08X -> 0x%08X  IOV=0" "&name" &address &oldRaw &newRaw
+  )
+  ELSE
+  (
+    &clearStill=&clearStill+1.
+    PRINTF "%-26s 0x%08X raw 0x%08X -> 0x%08X  IOV still set/reasserted" "&name" &address &oldRaw &newRaw
+  )
+  RETURN
+)
+
+usage:
+PRINT "DO interrupt.cmm [active|all|enabled|pending|overflow|issues|clear] [core0..core5|dma] [module]"
+PRINT "Examples: DO interrupt.cmm   |   DO interrupt.cmm core0 pending   |   DO interrupt.cmm CAN"
+PRINT "Default scans every valid SRC and shows enabled, pending or overflow nodes. A module prefix shows all its nodes."
+PRINT "overflow shows enabled SRC with IOV=1. clear writes IOVCLR once for every flagged SRC in scope, including disabled nodes."
+GOTO done
+
+fault:
+ON ERROR CONTinue
+PRINT %ERROR "Failed at &stage, &errorName &errorAddress. " ERROR.MESSAGE() " " ERROR.CMDLINE()
+incomplete:
+ON ERROR CONTinue
+IF &open
+(
+  CLOSE #101
+  &open=FALSE()
+)
+PRINT %ERROR "Incomplete SRC snapshot. No complete result."
+IF &clearStarted
+  PRINTF "Partial clear: requested so far %u  writes %u  cleared %u  still set %u  skipped %u" &clearRequested &clearWrites &clearZero &clearStill &clearSkipped
+PRINT %ERROR "[t32mcp: script failed]"
+ENDDO
+
+done:
+ON ERROR CONTinue
+IF &open
+  CLOSE #101
+ENDDO

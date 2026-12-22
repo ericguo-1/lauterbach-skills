@@ -1,0 +1,1758 @@
+﻿TRACE32 R.2020.09 | AURIX TC389QP | Core 0 selected | 2026-12-21
+Live regression for gp-trace32-interrupt-aurix.
+16 manual/MCP checks, including invalid core and unmatched filter. All four cores were running before/after the checks.
+Full snapshot: 791 unique SRC nodes; 0 mismatches when independently checking raw register field decoding. Enabled 64, pending 17, overflow 22.
+AURIX TC38x ordinary SRC address set matched the project's Infineon IfxSrc_reg.h exactly (791/791); the project header was used only for verification.
+Other derivative profiles are derived from the installed TRACE32 PER descriptions and statically checked; they have not been tested on separate physical devices.
+
+[default] DO interrupt.cmm
+AURIX SRC snapshot   Profile tc38x   Mode active
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_XBAR0                  0xF0038030  0x01000000   0  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_ASCLIN9TX              0xF00380BC  0x00130464   0  CPU0      100   1   0   0
+SRC_ASCLIN9RX              0xF00380C0  0x000B0465   0  CPU0      101   1   0   0
+SRC_ASCLIN9ERR             0xF00380C4  0x000E0466   0  CPU0      102   1   0   0
+SRC_ASCLIN11TX             0xF00380D4  0x00130467   0  CPU0      103   1   0   0
+SRC_ASCLIN11RX             0xF00380D8  0x00060468   0  CPU0      104   1   0   0
+SRC_ASCLIN11ERR            0xF00380DC  0x001E0469   0  CPU0      105   1   0   0
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_STM0SR0                0xF0038300  0x00130405   0  CPU0        5   1   0   0
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR0                0xF0038308  0x000A1406   2  CPU1        6   1   0   0
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR0                0xF0038310  0x000B1C07   3  CPU2        7   1   0   0
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR0                0xF0038318  0x00022408   4  CPU3        8   1   0   0
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+SRC_GETH2                  0xF0038588  0x00020478   0  CPU0      120   1   0   0
+SRC_GETH3                  0xF003858C  0x001A0479   0  CPU0      121   1   0   0
+SRC_GETH4                  0xF0038590  0x001C047A   0  CPU0      122   1   0   0
+SRC_GETH5                  0xF0038594  0x0004047B   0  CPU0      123   1   0   0
+SRC_GETH6                  0xF0038598  0x001A047C   0  CPU0      124   1   0   0
+SRC_GETH7                  0xF003859C  0x0002047D   0  CPU0      125   1   0   0
+SRC_GETH8                  0xF00385A0  0x000D047E   0  CPU0      126   1   0   0
+SRC_GETH9                  0xF00385A4  0x0015047F   0  CPU0      127   1   0   0
+SRC_CAN0INT0               0xF00385B0  0x001E043D   0  CPU0       61   1   0   0
+SRC_CAN0INT1               0xF00385B4  0x0006043C   0  CPU0       60   1   0   0
+SRC_CAN0INT2               0xF00385B8  0x0006043F   0  CPU0       63   1   0   0
+SRC_CAN0INT3               0xF00385BC  0x001E043E   0  CPU0       62   1   0   0
+SRC_CAN0INT8               0xF00385D0  0x00180441   0  CPU0       65   1   0   0
+SRC_CAN0INT9               0xF00385D4  0x00000440   0  CPU0       64   1   0   0
+SRC_CAN0INT10              0xF00385D8  0x00000443   0  CPU0       67   1   0   0
+SRC_CAN0INT11              0xF00385DC  0x00180442   0  CPU0       66   1   0   0
+SRC_CAN0INT12              0xF00385E0  0x00090445   0  CPU0       69   1   0   0
+SRC_CAN0INT13              0xF00385E4  0x00110444   0  CPU0       68   1   0   0
+SRC_CAN0INT14              0xF00385E8  0x00110447   0  CPU0       71   1   0   0
+SRC_CAN0INT15              0xF00385EC  0x00090446   0  CPU0       70   1   0   0
+SRC_CAN1INT4               0xF0038600  0x00100449   0  CPU0       73   1   0   0
+SRC_CAN1INT5               0xF0038604  0x00080448   0  CPU0       72   1   0   0
+SRC_CAN1INT6               0xF0038608  0x0008044B   0  CPU0       75   1   0   0
+SRC_CAN1INT7               0xF003860C  0x0010044A   0  CPU0       74   1   0   0
+SRC_CAN1INT8               0xF0038610  0x0008044D   0  CPU0       77   1   0   0
+SRC_CAN1INT9               0xF0038614  0x0010044C   0  CPU0       76   1   0   0
+SRC_CAN1INT10              0xF0038618  0x0010044F   0  CPU0       79   1   0   0
+SRC_CAN1INT11              0xF003861C  0x0008044E   0  CPU0       78   1   0   0
+SRC_CAN2INT4               0xF0038640  0x001C0451   0  CPU0       81   1   0   0
+SRC_CAN2INT5               0xF0038644  0x00040450   0  CPU0       80   1   0   0
+SRC_CAN2INT6               0xF0038648  0x00040453   0  CPU0       83   1   0   0
+SRC_CAN2INT7               0xF003864C  0x001C0452   0  CPU0       82   1   0   0
+SRC_CAN2INT8               0xF0038650  0x00040455   0  CPU0       85   1   0   0
+SRC_CAN2INT9               0xF0038654  0x001C0454   0  CPU0       84   1   0   0
+SRC_CAN2INT10              0xF0038658  0x001C0457   0  CPU0       87   1   0   0
+SRC_CAN2INT11              0xF003865C  0x00040456   0  CPU0       86   1   0   0
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR2              0xF0038698  0x0805148A   2  CPU1      138   1   0   1 OVERFLOW
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_SMU0                   0xF00388D0  0x001304DC   0  CPU0      220   1   0   0
+SRC_GPSR00                 0xF0038990  0x000D0401   0  CPU0        1   1   0   0
+SRC_GPSR01                 0xF0038994  0x00141401   2  CPU1        1   1   0   0
+SRC_GPSR02                 0xF0038998  0x000B1C01   3  CPU2        1   1   0   0
+SRC_GPSR03                 0xF003899C  0x00172401   4  CPU3        1   1   0   0
+SRC_ASCLIN15TX             0xF0038A5C  0x001E046A   0  CPU0      106   1   0   0
+SRC_ASCLIN15RX             0xF0038A60  0x000C046B   0  CPU0      107   1   0   0
+SRC_ASCLIN15ERR            0xF0038A64  0x0017046C   0  CPU0      108   1   0   0
+SRC_GTMTIM21               0xF0038BD4  0x001F1482   2  CPU1      130   1   0   0
+SRC_GTMTIM30               0xF0038BF0  0x000E1483   2  CPU1      131   1   0   0
+SRC_GTMTIM31               0xF0038BF4  0x00151484   2  CPU1      132   1   0   0
+SRC_GTMTIM32               0xF0038BF8  0x00081485   2  CPU1      133   1   0   0
+SRC_GTMATOM32              0xF0038F28  0x08031CC9   3  CPU2      201   1   0   1 OVERFLOW
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 81  |  276.9 ms
+In scope: Enabled 64  Pending 17  Overflow 22
+Observations: Disabled+pending 17  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[all] DO interrupt.cmm all
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_CPU0SB                 0xF0038000  0x00000000   0  CPU0        0   0   0   0
+SRC_CPU1SB                 0xF0038004  0x00000000   0  CPU0        0   0   0   0
+SRC_CPU2SB                 0xF0038008  0x00000000   0  CPU0        0   0   0   0
+SRC_CPU3SB                 0xF003800C  0x00000000   0  CPU0        0   0   0   0
+SRC_BCUSPB                 0xF0038020  0x00000000   0  CPU0        0   0   0   0
+SRC_XBAR0                  0xF0038030  0x01000000   0  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_CERBERUS0              0xF0038040  0x00000000   0  CPU0        0   0   0   0
+SRC_CERBERUS1              0xF0038044  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN0TX              0xF0038050  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN0RX              0xF0038054  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN0ERR             0xF0038058  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN1TX              0xF003805C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN1RX              0xF0038060  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN1ERR             0xF0038064  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN2TX              0xF0038068  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN2RX              0xF003806C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN2ERR             0xF0038070  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN3TX              0xF0038074  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN3RX              0xF0038078  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN3ERR             0xF003807C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN4TX              0xF0038080  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN4RX              0xF0038084  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN4ERR             0xF0038088  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN5TX              0xF003808C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN5RX              0xF0038090  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN5ERR             0xF0038094  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN6TX              0xF0038098  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN6RX              0xF003809C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN6ERR             0xF00380A0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN7TX              0xF00380A4  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN7RX              0xF00380A8  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN7ERR             0xF00380AC  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN8TX              0xF00380B0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN8RX              0xF00380B4  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN8ERR             0xF00380B8  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN9TX              0xF00380BC  0x00130464   0  CPU0      100   1   0   0
+SRC_ASCLIN9RX              0xF00380C0  0x000B0465   0  CPU0      101   1   0   0
+SRC_ASCLIN9ERR             0xF00380C4  0x000E0466   0  CPU0      102   1   0   0
+SRC_ASCLIN10TX             0xF00380C8  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN10RX             0xF00380CC  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN10ERR            0xF00380D0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN11TX             0xF00380D4  0x00130467   0  CPU0      103   1   0   0
+SRC_ASCLIN11RX             0xF00380D8  0x00060468   0  CPU0      104   1   0   0
+SRC_ASCLIN11ERR            0xF00380DC  0x001E0469   0  CPU0      105   1   0   0
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_QSPI0TX                0xF00380F0  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI0RX                0xF00380F4  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI0ERR               0xF00380F8  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI0PT                0xF00380FC  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI0U                 0xF0038100  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI1TX                0xF0038104  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI1RX                0xF0038108  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI1ERR               0xF003810C  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI1PT                0xF0038110  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI1U                 0xF0038114  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI2TX                0xF0038118  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI2RX                0xF003811C  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI2ERR               0xF0038120  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI2PT                0xF0038124  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI2U                 0xF0038128  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI3TX                0xF003812C  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI3RX                0xF0038130  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI3ERR               0xF0038134  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI3PT                0xF0038138  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI3U                 0xF003813C  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI4TX                0xF0038140  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI4RX                0xF0038144  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI4ERR               0xF0038148  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI4PT                0xF003814C  0x00000000   0  CPU0        0   0   0   0
+SRC_QSPI4U                 0xF0038150  0x00000000   0  CPU0        0   0   0   0
+SRC_HSCT0                  0xF0038180  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0COK0              0xF0038190  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0RDI0              0xF0038194  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0ERR0              0xF0038198  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0TRG0              0xF003819C  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0COK1              0xF00381A0  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0RDI1              0xF00381A4  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0ERR1              0xF00381A8  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0TRG1              0xF00381AC  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0COK2              0xF00381B0  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0RDI2              0xF00381B4  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0ERR2              0xF00381B8  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0TRG2              0xF00381BC  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0COK3              0xF00381C0  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0RDI3              0xF00381C4  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0ERR3              0xF00381C8  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0TRG3              0xF00381CC  0x00000000   0  CPU0        0   0   0   0
+SRC_HSSL0EXI               0xF00381D0  0x00000000   0  CPU0        0   0   0   0
+SRC_I2C0DTR                0xF0038220  0x00000000   0  CPU0        0   0   0   0
+SRC_I2C0ERR                0xF0038224  0x00000000   0  CPU0        0   0   0   0
+SRC_I2C0P                  0xF0038228  0x00000000   0  CPU0        0   0   0   0
+SRC_I2C1DTR                0xF0038230  0x00000000   0  CPU0        0   0   0   0
+SRC_I2C1ERR                0xF0038234  0x00000000   0  CPU0        0   0   0   0
+SRC_I2C1P                  0xF0038238  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT0                  0xF0038240  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT1                  0xF0038244  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT2                  0xF0038248  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT3                  0xF003824C  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT4                  0xF0038250  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT5                  0xF0038254  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT6                  0xF0038258  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT7                  0xF003825C  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT8                  0xF0038260  0x00000000   0  CPU0        0   0   0   0
+SRC_SENT9                  0xF0038264  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC0SR0                0xF0038270  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC0SR1                0xF0038274  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC0SR2                0xF0038278  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC0SR3                0xF003827C  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC0SR4                0xF0038280  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC1SR0                0xF0038284  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC1SR1                0xF0038288  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC1SR2                0xF003828C  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC1SR3                0xF0038290  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC1SR4                0xF0038294  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC2SR0                0xF0038298  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC2SR1                0xF003829C  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC2SR2                0xF00382A0  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC2SR3                0xF00382A4  0x00000000   0  CPU0        0   0   0   0
+SRC_MSC2SR4                0xF00382A8  0x00000000   0  CPU0        0   0   0   0
+SRC_CCU60SR0               0xF00382C0  0x00000000   0  CPU0        0   0   0   0
+SRC_CCU60SR1               0xF00382C4  0x00000000   0  CPU0        0   0   0   0
+SRC_CCU60SR2               0xF00382C8  0x00000000   0  CPU0        0   0   0   0
+SRC_CCU60SR3               0xF00382CC  0x00000000   0  CPU0        0   0   0   0
+SRC_CCU61SR0               0xF00382D0  0x00000000   0  CPU0        0   0   0   0
+SRC_CCU61SR1               0xF00382D4  0x00000000   0  CPU0        0   0   0   0
+SRC_CCU61SR2               0xF00382D8  0x00000000   0  CPU0        0   0   0   0
+SRC_CCU61SR3               0xF00382DC  0x00000000   0  CPU0        0   0   0   0
+SRC_GPT120CIRQ             0xF00382E0  0x00000000   0  CPU0        0   0   0   0
+SRC_GPT120T2               0xF00382E4  0x00000000   0  CPU0        0   0   0   0
+SRC_GPT120T3               0xF00382E8  0x00000000   0  CPU0        0   0   0   0
+SRC_GPT120T4               0xF00382EC  0x00000000   0  CPU0        0   0   0   0
+SRC_GPT120T5               0xF00382F0  0x00000000   0  CPU0        0   0   0   0
+SRC_GPT120T6               0xF00382F4  0x00000000   0  CPU0        0   0   0   0
+SRC_STM0SR0                0xF0038300  0x00130405   0  CPU0        5   1   0   0
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR0                0xF0038308  0x000A1406   2  CPU1        6   1   0   0
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR0                0xF0038310  0x000B1C07   3  CPU2        7   1   0   0
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR0                0xF0038318  0x00022408   4  CPU3        8   1   0   0
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+SRC_FCE0                   0xF0038330  0x00000000   0  CPU0        0   0   0   0
+SRC_DMAERR0                0xF0038340  0x00000000   0  CPU0        0   0   0   0
+SRC_DMAERR1                0xF0038344  0x00000000   0  CPU0        0   0   0   0
+SRC_DMAERR2                0xF0038348  0x00000000   0  CPU0        0   0   0   0
+SRC_DMAERR3                0xF003834C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH0                 0xF0038370  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH1                 0xF0038374  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH2                 0xF0038378  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH3                 0xF003837C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH4                 0xF0038380  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH5                 0xF0038384  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH6                 0xF0038388  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH7                 0xF003838C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH8                 0xF0038390  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH9                 0xF0038394  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH10                0xF0038398  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH11                0xF003839C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH12                0xF00383A0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH13                0xF00383A4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH14                0xF00383A8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH15                0xF00383AC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH16                0xF00383B0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH17                0xF00383B4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH18                0xF00383B8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH19                0xF00383BC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH20                0xF00383C0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH21                0xF00383C4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH22                0xF00383C8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH23                0xF00383CC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH24                0xF00383D0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH25                0xF00383D4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH26                0xF00383D8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH27                0xF00383DC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH28                0xF00383E0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH29                0xF00383E4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH30                0xF00383E8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH31                0xF00383EC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH32                0xF00383F0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH33                0xF00383F4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH34                0xF00383F8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH35                0xF00383FC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH36                0xF0038400  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH37                0xF0038404  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH38                0xF0038408  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH39                0xF003840C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH40                0xF0038410  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH41                0xF0038414  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH42                0xF0038418  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH43                0xF003841C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH44                0xF0038420  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH45                0xF0038424  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH46                0xF0038428  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH47                0xF003842C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH48                0xF0038430  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH49                0xF0038434  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH50                0xF0038438  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH51                0xF003843C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH52                0xF0038440  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH53                0xF0038444  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH54                0xF0038448  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH55                0xF003844C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH56                0xF0038450  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH57                0xF0038454  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH58                0xF0038458  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH59                0xF003845C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH60                0xF0038460  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH61                0xF0038464  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH62                0xF0038468  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH63                0xF003846C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH64                0xF0038470  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH65                0xF0038474  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH66                0xF0038478  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH67                0xF003847C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH68                0xF0038480  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH69                0xF0038484  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH70                0xF0038488  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH71                0xF003848C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH72                0xF0038490  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH73                0xF0038494  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH74                0xF0038498  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH75                0xF003849C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH76                0xF00384A0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH77                0xF00384A4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH78                0xF00384A8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH79                0xF00384AC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH80                0xF00384B0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH81                0xF00384B4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH82                0xF00384B8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH83                0xF00384BC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH84                0xF00384C0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH85                0xF00384C4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH86                0xF00384C8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH87                0xF00384CC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH88                0xF00384D0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH89                0xF00384D4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH90                0xF00384D8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH91                0xF00384DC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH92                0xF00384E0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH93                0xF00384E4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH94                0xF00384E8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH95                0xF00384EC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH96                0xF00384F0  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH97                0xF00384F4  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH98                0xF00384F8  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH99                0xF00384FC  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH100               0xF0038500  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH101               0xF0038504  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH102               0xF0038508  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH103               0xF003850C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH104               0xF0038510  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH105               0xF0038514  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH106               0xF0038518  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH107               0xF003851C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH108               0xF0038520  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH109               0xF0038524  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH110               0xF0038528  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH111               0xF003852C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH112               0xF0038530  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH113               0xF0038534  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH114               0xF0038538  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH115               0xF003853C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH116               0xF0038540  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH117               0xF0038544  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH118               0xF0038548  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH119               0xF003854C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH120               0xF0038550  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH121               0xF0038554  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH122               0xF0038558  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH123               0xF003855C  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH124               0xF0038560  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH125               0xF0038564  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH126               0xF0038568  0x00000000   0  CPU0        0   0   0   0
+SRC_DMACH127               0xF003856C  0x00000000   0  CPU0        0   0   0   0
+SRC_GETH0                  0xF0038580  0x00000000   0  CPU0        0   0   0   0
+SRC_GETH1                  0xF0038584  0x00000000   0  CPU0        0   0   0   0
+SRC_GETH2                  0xF0038588  0x00020478   0  CPU0      120   1   0   0
+SRC_GETH3                  0xF003858C  0x001A0479   0  CPU0      121   1   0   0
+SRC_GETH4                  0xF0038590  0x001C047A   0  CPU0      122   1   0   0
+SRC_GETH5                  0xF0038594  0x0004047B   0  CPU0      123   1   0   0
+SRC_GETH6                  0xF0038598  0x001A047C   0  CPU0      124   1   0   0
+SRC_GETH7                  0xF003859C  0x0002047D   0  CPU0      125   1   0   0
+SRC_GETH8                  0xF00385A0  0x000D047E   0  CPU0      126   1   0   0
+SRC_GETH9                  0xF00385A4  0x0015047F   0  CPU0      127   1   0   0
+SRC_CAN0INT0               0xF00385B0  0x001E043D   0  CPU0       61   1   0   0
+SRC_CAN0INT1               0xF00385B4  0x0006043C   0  CPU0       60   1   0   0
+SRC_CAN0INT2               0xF00385B8  0x0006043F   0  CPU0       63   1   0   0
+SRC_CAN0INT3               0xF00385BC  0x001E043E   0  CPU0       62   1   0   0
+SRC_CAN0INT4               0xF00385C0  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT5               0xF00385C4  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT6               0xF00385C8  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT7               0xF00385CC  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT8               0xF00385D0  0x00180441   0  CPU0       65   1   0   0
+SRC_CAN0INT9               0xF00385D4  0x00000440   0  CPU0       64   1   0   0
+SRC_CAN0INT10              0xF00385D8  0x00000443   0  CPU0       67   1   0   0
+SRC_CAN0INT11              0xF00385DC  0x00180442   0  CPU0       66   1   0   0
+SRC_CAN0INT12              0xF00385E0  0x00090445   0  CPU0       69   1   0   0
+SRC_CAN0INT13              0xF00385E4  0x00110444   0  CPU0       68   1   0   0
+SRC_CAN0INT14              0xF00385E8  0x00110447   0  CPU0       71   1   0   0
+SRC_CAN0INT15              0xF00385EC  0x00090446   0  CPU0       70   1   0   0
+SRC_CAN1INT0               0xF00385F0  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT1               0xF00385F4  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT2               0xF00385F8  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT3               0xF00385FC  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT4               0xF0038600  0x00100449   0  CPU0       73   1   0   0
+SRC_CAN1INT5               0xF0038604  0x00080448   0  CPU0       72   1   0   0
+SRC_CAN1INT6               0xF0038608  0x0008044B   0  CPU0       75   1   0   0
+SRC_CAN1INT7               0xF003860C  0x0010044A   0  CPU0       74   1   0   0
+SRC_CAN1INT8               0xF0038610  0x0008044D   0  CPU0       77   1   0   0
+SRC_CAN1INT9               0xF0038614  0x0010044C   0  CPU0       76   1   0   0
+SRC_CAN1INT10              0xF0038618  0x0010044F   0  CPU0       79   1   0   0
+SRC_CAN1INT11              0xF003861C  0x0008044E   0  CPU0       78   1   0   0
+SRC_CAN1INT12              0xF0038620  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT13              0xF0038624  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT14              0xF0038628  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT15              0xF003862C  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT0               0xF0038630  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT1               0xF0038634  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT2               0xF0038638  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT3               0xF003863C  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT4               0xF0038640  0x001C0451   0  CPU0       81   1   0   0
+SRC_CAN2INT5               0xF0038644  0x00040450   0  CPU0       80   1   0   0
+SRC_CAN2INT6               0xF0038648  0x00040453   0  CPU0       83   1   0   0
+SRC_CAN2INT7               0xF003864C  0x001C0452   0  CPU0       82   1   0   0
+SRC_CAN2INT8               0xF0038650  0x00040455   0  CPU0       85   1   0   0
+SRC_CAN2INT9               0xF0038654  0x001C0454   0  CPU0       84   1   0   0
+SRC_CAN2INT10              0xF0038658  0x001C0457   0  CPU0       87   1   0   0
+SRC_CAN2INT11              0xF003865C  0x00040456   0  CPU0       86   1   0   0
+SRC_CAN2INT12              0xF0038660  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT13              0xF0038664  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT14              0xF0038668  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT15              0xF003866C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG0SR0              0xF0038670  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR3              0xF003867C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG1SR0              0xF0038680  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG1SR1              0xF0038684  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR3              0xF003868C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG2SR0              0xF0038690  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR2              0xF0038698  0x0805148A   2  CPU1      138   1   0   1 OVERFLOW
+SRC_VADCG2SR3              0xF003869C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG3SR0              0xF00386A0  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG3SR1              0xF00386A4  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG3SR3              0xF00386AC  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG4SR0              0xF00386B0  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG4SR1              0xF00386B4  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG4SR2              0xF00386B8  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG4SR3              0xF00386BC  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG5SR0              0xF00386C0  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG5SR1              0xF00386C4  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR3              0xF00386CC  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG6SR0              0xF00386D0  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR2              0xF00386D8  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG6SR3              0xF00386DC  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG7SR0              0xF00386E0  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG7SR1              0xF00386E4  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR3              0xF00386EC  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR3              0xF00386FC  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG9SR0              0xF0038700  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG9SR1              0xF0038704  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR3              0xF003870C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG10SR0             0xF0038710  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR3             0xF003871C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG11SR0             0xF0038720  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG11SR1             0xF0038724  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG11SR2             0xF0038728  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCG11SR3             0xF003872C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCFC0SR0             0xF0038730  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCFC1SR0             0xF0038734  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCFC2SR0             0xF0038738  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCFC3SR0             0xF003873C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCCG0SR0             0xF0038750  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCCG0SR1             0xF0038754  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCCG0SR2             0xF0038758  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCCG0SR3             0xF003875C  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCCG1SR0             0xF0038760  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCCG1SR1             0xF0038764  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCCG1SR2             0xF0038768  0x00000000   0  CPU0        0   0   0   0
+SRC_VADCCG1SR3             0xF003876C  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM0              0xF0038770  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA0              0xF0038774  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM1              0xF0038778  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA1              0xF003877C  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM2              0xF0038780  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA2              0xF0038784  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM3              0xF0038788  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA3              0xF003878C  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM4              0xF0038790  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA4              0xF0038794  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM5              0xF0038798  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA5              0xF003879C  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM6              0xF00387A0  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA6              0xF00387A4  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM7              0xF00387A8  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA7              0xF00387AC  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM8              0xF00387B0  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA8              0xF00387B4  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRM9              0xF00387B8  0x00000000   0  CPU0        0   0   0   0
+SRC_DSADCSRA9              0xF00387BC  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN12TX             0xF00387E0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN12RX             0xF00387E4  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN12ERR            0xF00387E8  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN13TX             0xF00387EC  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN13RX             0xF00387F0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN13ERR            0xF00387F4  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0INT0              0xF0038800  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0INT1              0xF0038804  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0TINT0             0xF0038808  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0TINT1             0xF003880C  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0NDAT0             0xF0038810  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0NDAT1             0xF0038814  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0MBSC0             0xF0038818  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0MBSC1             0xF003881C  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0OBUSY             0xF0038820  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY0IBUSY             0xF0038824  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1INT0              0xF0038830  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1INT1              0xF0038834  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1TINT0             0xF0038838  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1TINT1             0xF003883C  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1NDAT0             0xF0038840  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1NDAT1             0xF0038844  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1MBSC0             0xF0038848  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1MBSC1             0xF003884C  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1OBUSY             0xF0038850  0x00000000   0  CPU0        0   0   0   0
+SRC_ERAY1IBUSY             0xF0038854  0x00000000   0  CPU0        0   0   0   0
+SRC_DMUHOST                0xF0038860  0x00000000   0  CPU0        0   0   0   0
+SRC_DMUFSI                 0xF0038864  0x00000000   0  CPU0        0   0   0   0
+SRC_HSM0                   0xF0038870  0x00000000   0  CPU0        0   0   0   0
+SRC_HSM1                   0xF0038874  0x00000000   0  CPU0        0   0   0   0
+SRC_SCUERU0                0xF0038880  0x00000000   0  CPU0        0   0   0   0
+SRC_SCUERU1                0xF0038884  0x00000000   0  CPU0        0   0   0   0
+SRC_SCUERU2                0xF0038888  0x00000000   0  CPU0        0   0   0   0
+SRC_SCUERU3                0xF003888C  0x00000000   0  CPU0        0   0   0   0
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMS0                   0xF00388B0  0x00000000   0  CPU0        0   0   0   0
+SRC_PMS1                   0xF00388B4  0x00000000   0  CPU0        0   0   0   0
+SRC_PMS2                   0xF00388B8  0x00000000   0  CPU0        0   0   0   0
+SRC_PMS3                   0xF00388BC  0x00000000   0  CPU0        0   0   0   0
+SRC_SCR                    0xF00388C0  0x00000000   0  CPU0        0   0   0   0
+SRC_SMU0                   0xF00388D0  0x001304DC   0  CPU0      220   1   0   0
+SRC_SMU1                   0xF00388D4  0x00000000   0  CPU0        0   0   0   0
+SRC_SMU2                   0xF00388D8  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI50                  0xF00388E0  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI51                  0xF00388E4  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI52                  0xF00388E8  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI53                  0xF00388EC  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI54                  0xF00388F0  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI55                  0xF00388F4  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI56                  0xF00388F8  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI57                  0xF00388FC  0x00000000   0  CPU0        0   0   0   0
+SRC_DAM0LI0                0xF0038910  0x00000000   0  CPU0        0   0   0   0
+SRC_DAM0RI0                0xF0038914  0x00000000   0  CPU0        0   0   0   0
+SRC_DAM0LI1                0xF0038918  0x00000000   0  CPU0        0   0   0   0
+SRC_DAM0RI1                0xF003891C  0x00000000   0  CPU0        0   0   0   0
+SRC_DAM0DR                 0xF0038920  0x00000000   0  CPU0        0   0   0   0
+SRC_DAM0ERR                0xF0038924  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI5_S0                0xF0038950  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI5_S1                0xF0038954  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI5_S2                0xF0038958  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI5_S3                0xF003895C  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI5_S4                0xF0038960  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI5_S5                0xF0038964  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI5_S6                0xF0038968  0x00000000   0  CPU0        0   0   0   0
+SRC_PSI5_S7                0xF003896C  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR00                 0xF0038990  0x000D0401   0  CPU0        1   1   0   0
+SRC_GPSR01                 0xF0038994  0x00141401   2  CPU1        1   1   0   0
+SRC_GPSR02                 0xF0038998  0x000B1C01   3  CPU2        1   1   0   0
+SRC_GPSR03                 0xF003899C  0x00172401   4  CPU3        1   1   0   0
+SRC_GPSR04                 0xF00389A0  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR05                 0xF00389A4  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR06                 0xF00389A8  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR07                 0xF00389AC  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR10                 0xF00389B0  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR11                 0xF00389B4  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR12                 0xF00389B8  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR13                 0xF00389BC  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR14                 0xF00389C0  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR15                 0xF00389C4  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR16                 0xF00389C8  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR17                 0xF00389CC  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR20                 0xF00389D0  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR21                 0xF00389D4  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR22                 0xF00389D8  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR23                 0xF00389DC  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR24                 0xF00389E0  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR25                 0xF00389E4  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR26                 0xF00389E8  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR27                 0xF00389EC  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR30                 0xF00389F0  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR31                 0xF00389F4  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR32                 0xF00389F8  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR33                 0xF00389FC  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR34                 0xF0038A00  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR35                 0xF0038A04  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR36                 0xF0038A08  0x00000000   0  CPU0        0   0   0   0
+SRC_GPSR37                 0xF0038A0C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN14TX             0xF0038A50  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN14RX             0xF0038A54  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN14ERR            0xF0038A58  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN15TX             0xF0038A5C  0x001E046A   0  CPU0      106   1   0   0
+SRC_ASCLIN15RX             0xF0038A60  0x000C046B   0  CPU0      107   1   0   0
+SRC_ASCLIN15ERR            0xF0038A64  0x0017046C   0  CPU0      108   1   0   0
+SRC_GTMAEIIRQ              0xF0038A70  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMARUIRQ0             0xF0038A74  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMARUIRQ1             0xF0038A78  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMARUIRQ2             0xF0038A7C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMBRCIRQ              0xF0038A80  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMCMPIRQ              0xF0038A84  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMSPE0IRQ             0xF0038A88  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMSPE1IRQ             0xF0038A8C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMSPE2IRQ             0xF0038A90  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMSPE3IRQ             0xF0038A94  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM00               0xF0038AA0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM01               0xF0038AA4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM02               0xF0038AA8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM03               0xF0038AAC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM04               0xF0038AB0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM05               0xF0038AB4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM06               0xF0038AB8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM07               0xF0038ABC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM10               0xF0038AC0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM11               0xF0038AC4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM12               0xF0038AC8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM13               0xF0038ACC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM14               0xF0038AD0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM15               0xF0038AD4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM16               0xF0038AD8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMPSM17               0xF0038ADC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL0               0xF0038B00  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL1               0xF0038B04  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL2               0xF0038B08  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL3               0xF0038B0C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL4               0xF0038B10  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL5               0xF0038B14  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL6               0xF0038B18  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL7               0xF0038B1C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL8               0xF0038B20  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL9               0xF0038B24  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL10              0xF0038B28  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL11              0xF0038B2C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL12              0xF0038B30  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL13              0xF0038B34  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL14              0xF0038B38  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL15              0xF0038B3C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL16              0xF0038B40  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL17              0xF0038B44  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL18              0xF0038B48  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL19              0xF0038B4C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL20              0xF0038B50  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL21              0xF0038B54  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL22              0xF0038B58  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL23              0xF0038B5C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL24              0xF0038B60  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL25              0xF0038B64  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMDPLL26              0xF0038B68  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMERR                 0xF0038B70  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM00               0xF0038B90  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM01               0xF0038B94  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM02               0xF0038B98  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM03               0xF0038B9C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM04               0xF0038BA0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM05               0xF0038BA4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM06               0xF0038BA8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM07               0xF0038BAC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM10               0xF0038BB0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM11               0xF0038BB4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM12               0xF0038BB8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM13               0xF0038BBC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM14               0xF0038BC0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM15               0xF0038BC4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM16               0xF0038BC8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM17               0xF0038BCC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM20               0xF0038BD0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM21               0xF0038BD4  0x001F1482   2  CPU1      130   1   0   0
+SRC_GTMTIM22               0xF0038BD8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM23               0xF0038BDC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM24               0xF0038BE0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM25               0xF0038BE4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM26               0xF0038BE8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM27               0xF0038BEC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM30               0xF0038BF0  0x000E1483   2  CPU1      131   1   0   0
+SRC_GTMTIM31               0xF0038BF4  0x00151484   2  CPU1      132   1   0   0
+SRC_GTMTIM32               0xF0038BF8  0x00081485   2  CPU1      133   1   0   0
+SRC_GTMTIM33               0xF0038BFC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM34               0xF0038C00  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM35               0xF0038C04  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM36               0xF0038C08  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM37               0xF0038C0C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM40               0xF0038C10  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM41               0xF0038C14  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM42               0xF0038C18  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM43               0xF0038C1C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM44               0xF0038C20  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM45               0xF0038C24  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM46               0xF0038C28  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM47               0xF0038C2C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM50               0xF0038C30  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM51               0xF0038C34  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM52               0xF0038C38  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM53               0xF0038C3C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM54               0xF0038C40  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM55               0xF0038C44  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM56               0xF0038C48  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM57               0xF0038C4C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM60               0xF0038C50  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM61               0xF0038C54  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM62               0xF0038C58  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM63               0xF0038C5C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM64               0xF0038C60  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM65               0xF0038C64  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM66               0xF0038C68  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTIM67               0xF0038C6C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN16TX             0xF0038C90  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN16RX             0xF0038C94  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN16ERR            0xF0038C98  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN17TX             0xF0038C9C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN17RX             0xF0038CA0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN17ERR            0xF0038CA4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS00               0xF0038CB0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS01               0xF0038CB4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS02               0xF0038CB8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS03               0xF0038CBC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS04               0xF0038CC0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS05               0xF0038CC4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS06               0xF0038CC8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS07               0xF0038CCC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS10               0xF0038CD0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS11               0xF0038CD4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS12               0xF0038CD8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS13               0xF0038CDC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS14               0xF0038CE0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS15               0xF0038CE4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS16               0xF0038CE8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS17               0xF0038CEC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS20               0xF0038CF0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS21               0xF0038CF4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS22               0xF0038CF8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS23               0xF0038CFC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS24               0xF0038D00  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS25               0xF0038D04  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS26               0xF0038D08  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS27               0xF0038D0C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS30               0xF0038D10  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS31               0xF0038D14  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS32               0xF0038D18  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS33               0xF0038D1C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS34               0xF0038D20  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS35               0xF0038D24  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS36               0xF0038D28  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS37               0xF0038D2C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS40               0xF0038D30  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS41               0xF0038D34  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS42               0xF0038D38  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS43               0xF0038D3C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS44               0xF0038D40  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS45               0xF0038D44  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS46               0xF0038D48  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS47               0xF0038D4C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS50               0xF0038D50  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS51               0xF0038D54  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS52               0xF0038D58  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS53               0xF0038D5C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS54               0xF0038D60  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS55               0xF0038D64  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS56               0xF0038D68  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS57               0xF0038D6C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS60               0xF0038D70  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS61               0xF0038D74  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS62               0xF0038D78  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS63               0xF0038D7C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS64               0xF0038D80  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS65               0xF0038D84  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS66               0xF0038D88  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCS67               0xF0038D8C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN18TX             0xF0038DF0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN18RX             0xF0038DF4  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN18ERR            0xF0038DF8  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN19TX             0xF0038DFC  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN19RX             0xF0038E00  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN19ERR            0xF0038E04  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM00               0xF0038E10  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM01               0xF0038E14  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM02               0xF0038E18  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM03               0xF0038E1C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM04               0xF0038E20  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM05               0xF0038E24  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM06               0xF0038E28  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM07               0xF0038E2C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM10               0xF0038E30  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM11               0xF0038E34  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM12               0xF0038E38  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM13               0xF0038E3C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM14               0xF0038E40  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM15               0xF0038E44  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM16               0xF0038E48  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM17               0xF0038E4C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM20               0xF0038E50  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM21               0xF0038E54  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM22               0xF0038E58  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM23               0xF0038E5C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM24               0xF0038E60  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM25               0xF0038E64  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM26               0xF0038E68  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM27               0xF0038E6C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM30               0xF0038E70  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM31               0xF0038E74  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM32               0xF0038E78  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM33               0xF0038E7C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM34               0xF0038E80  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM35               0xF0038E84  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM36               0xF0038E88  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM37               0xF0038E8C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM40               0xF0038E90  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM41               0xF0038E94  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM42               0xF0038E98  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM43               0xF0038E9C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM44               0xF0038EA0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM45               0xF0038EA4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM46               0xF0038EA8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMTOM47               0xF0038EAC  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN20TX             0xF0038ED0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN20RX             0xF0038ED4  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN20ERR            0xF0038ED8  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN21TX             0xF0038EDC  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN21RX             0xF0038EE0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN21ERR            0xF0038EE4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM00              0xF0038EF0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM01              0xF0038EF4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM02              0xF0038EF8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM03              0xF0038EFC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM10              0xF0038F00  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM11              0xF0038F04  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM12              0xF0038F08  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM13              0xF0038F0C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM20              0xF0038F10  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM21              0xF0038F14  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM22              0xF0038F18  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM23              0xF0038F1C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM30              0xF0038F20  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM31              0xF0038F24  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM32              0xF0038F28  0x08031CC9   3  CPU2      201   1   0   1 OVERFLOW
+SRC_GTMATOM33              0xF0038F2C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM40              0xF0038F30  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM41              0xF0038F34  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM42              0xF0038F38  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM43              0xF0038F3C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM50              0xF0038F40  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM51              0xF0038F44  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM52              0xF0038F48  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM53              0xF0038F4C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM60              0xF0038F50  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM61              0xF0038F54  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM62              0xF0038F58  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM63              0xF0038F5C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM70              0xF0038F60  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM71              0xF0038F64  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM72              0xF0038F68  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM73              0xF0038F6C  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM80              0xF0038F70  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM81              0xF0038F74  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM82              0xF0038F78  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMATOM83              0xF0038F7C  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN22TX             0xF0038FB0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN22RX             0xF0038FB4  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN22ERR            0xF0038FB8  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN23TX             0xF0038FBC  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN23RX             0xF0038FC0  0x00000000   0  CPU0        0   0   0   0
+SRC_ASCLIN23ERR            0xF0038FC4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW0               0xF0038FD0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW1               0xF0038FD4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW2               0xF0038FD8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW3               0xF0038FDC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW4               0xF0038FE0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW5               0xF0038FE4  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW6               0xF0038FE8  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW7               0xF0038FEC  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW8               0xF0038FF0  0x00000000   0  CPU0        0   0   0   0
+SRC_GTMMCSW9               0xF0038FF4  0x00000000   0  CPU0        0   0   0   0
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 791  |  265.1 ms
+In scope: Enabled 64  Pending 17  Overflow 22
+Observations: Disabled+pending 17  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[core0] DO interrupt.cmm core0
+AURIX SRC snapshot   Profile tc38x   Mode active
+Target filter: CPU0   Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_XBAR0                  0xF0038030  0x01000000   0  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_ASCLIN9TX              0xF00380BC  0x00130464   0  CPU0      100   1   0   0
+SRC_ASCLIN9RX              0xF00380C0  0x000B0465   0  CPU0      101   1   0   0
+SRC_ASCLIN9ERR             0xF00380C4  0x000E0466   0  CPU0      102   1   0   0
+SRC_ASCLIN11TX             0xF00380D4  0x00130467   0  CPU0      103   1   0   0
+SRC_ASCLIN11RX             0xF00380D8  0x00060468   0  CPU0      104   1   0   0
+SRC_ASCLIN11ERR            0xF00380DC  0x001E0469   0  CPU0      105   1   0   0
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_STM0SR0                0xF0038300  0x00130405   0  CPU0        5   1   0   0
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_GETH2                  0xF0038588  0x00020478   0  CPU0      120   1   0   0
+SRC_GETH3                  0xF003858C  0x001A0479   0  CPU0      121   1   0   0
+SRC_GETH4                  0xF0038590  0x001C047A   0  CPU0      122   1   0   0
+SRC_GETH5                  0xF0038594  0x0004047B   0  CPU0      123   1   0   0
+SRC_GETH6                  0xF0038598  0x001A047C   0  CPU0      124   1   0   0
+SRC_GETH7                  0xF003859C  0x0002047D   0  CPU0      125   1   0   0
+SRC_GETH8                  0xF00385A0  0x000D047E   0  CPU0      126   1   0   0
+SRC_GETH9                  0xF00385A4  0x0015047F   0  CPU0      127   1   0   0
+SRC_CAN0INT0               0xF00385B0  0x001E043D   0  CPU0       61   1   0   0
+SRC_CAN0INT1               0xF00385B4  0x0006043C   0  CPU0       60   1   0   0
+SRC_CAN0INT2               0xF00385B8  0x0006043F   0  CPU0       63   1   0   0
+SRC_CAN0INT3               0xF00385BC  0x001E043E   0  CPU0       62   1   0   0
+SRC_CAN0INT8               0xF00385D0  0x00180441   0  CPU0       65   1   0   0
+SRC_CAN0INT9               0xF00385D4  0x00000440   0  CPU0       64   1   0   0
+SRC_CAN0INT10              0xF00385D8  0x00000443   0  CPU0       67   1   0   0
+SRC_CAN0INT11              0xF00385DC  0x00180442   0  CPU0       66   1   0   0
+SRC_CAN0INT12              0xF00385E0  0x00090445   0  CPU0       69   1   0   0
+SRC_CAN0INT13              0xF00385E4  0x00110444   0  CPU0       68   1   0   0
+SRC_CAN0INT14              0xF00385E8  0x00110447   0  CPU0       71   1   0   0
+SRC_CAN0INT15              0xF00385EC  0x00090446   0  CPU0       70   1   0   0
+SRC_CAN1INT4               0xF0038600  0x00100449   0  CPU0       73   1   0   0
+SRC_CAN1INT5               0xF0038604  0x00080448   0  CPU0       72   1   0   0
+SRC_CAN1INT6               0xF0038608  0x0008044B   0  CPU0       75   1   0   0
+SRC_CAN1INT7               0xF003860C  0x0010044A   0  CPU0       74   1   0   0
+SRC_CAN1INT8               0xF0038610  0x0008044D   0  CPU0       77   1   0   0
+SRC_CAN1INT9               0xF0038614  0x0010044C   0  CPU0       76   1   0   0
+SRC_CAN1INT10              0xF0038618  0x0010044F   0  CPU0       79   1   0   0
+SRC_CAN1INT11              0xF003861C  0x0008044E   0  CPU0       78   1   0   0
+SRC_CAN2INT4               0xF0038640  0x001C0451   0  CPU0       81   1   0   0
+SRC_CAN2INT5               0xF0038644  0x00040450   0  CPU0       80   1   0   0
+SRC_CAN2INT6               0xF0038648  0x00040453   0  CPU0       83   1   0   0
+SRC_CAN2INT7               0xF003864C  0x001C0452   0  CPU0       82   1   0   0
+SRC_CAN2INT8               0xF0038650  0x00040455   0  CPU0       85   1   0   0
+SRC_CAN2INT9               0xF0038654  0x001C0454   0  CPU0       84   1   0   0
+SRC_CAN2INT10              0xF0038658  0x001C0457   0  CPU0       87   1   0   0
+SRC_CAN2INT11              0xF003865C  0x00040456   0  CPU0       86   1   0   0
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_SMU0                   0xF00388D0  0x001304DC   0  CPU0      220   1   0   0
+SRC_GPSR00                 0xF0038990  0x000D0401   0  CPU0        1   1   0   0
+SRC_ASCLIN15TX             0xF0038A5C  0x001E046A   0  CPU0      106   1   0   0
+SRC_ASCLIN15RX             0xF0038A60  0x000C046B   0  CPU0      107   1   0   0
+SRC_ASCLIN15ERR            0xF0038A64  0x0017046C   0  CPU0      108   1   0   0
+Scanned 791 SRC nodes  |  Scope 776  |  Displayed 66  |  286.4 ms
+In scope: Enabled 49  Pending 17  Overflow 17
+Observations: Disabled+pending 17  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[pending] DO interrupt.cmm pending
+AURIX SRC snapshot   Profile tc38x   Mode pending
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_XBAR0                  0xF0038030  0x01000000   0  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 17  |  268.9 ms
+In scope: Enabled 64  Pending 17  Overflow 22
+Observations: Disabled+pending 17  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[overflow] DO interrupt.cmm overflow
+AURIX SRC snapshot   Profile tc38x   Mode overflow
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR2              0xF0038698  0x0805148A   2  CPU1      138   1   0   1 OVERFLOW
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_GTMATOM32              0xF0038F28  0x08031CC9   3  CPU2      201   1   0   1 OVERFLOW
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 22  |  275.9 ms
+In scope: Enabled 64  Pending 17  Overflow 22
+Observations: Disabled+pending 17  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[can] DO interrupt.cmm CAN
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter:    Module prefix: SRC_CAN
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_CAN0INT0               0xF00385B0  0x001E043D   0  CPU0       61   1   0   0
+SRC_CAN0INT1               0xF00385B4  0x0006043C   0  CPU0       60   1   0   0
+SRC_CAN0INT2               0xF00385B8  0x0006043F   0  CPU0       63   1   0   0
+SRC_CAN0INT3               0xF00385BC  0x001E043E   0  CPU0       62   1   0   0
+SRC_CAN0INT4               0xF00385C0  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT5               0xF00385C4  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT6               0xF00385C8  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT7               0xF00385CC  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT8               0xF00385D0  0x00180441   0  CPU0       65   1   0   0
+SRC_CAN0INT9               0xF00385D4  0x00000440   0  CPU0       64   1   0   0
+SRC_CAN0INT10              0xF00385D8  0x00000443   0  CPU0       67   1   0   0
+SRC_CAN0INT11              0xF00385DC  0x00180442   0  CPU0       66   1   0   0
+SRC_CAN0INT12              0xF00385E0  0x00090445   0  CPU0       69   1   0   0
+SRC_CAN0INT13              0xF00385E4  0x00110444   0  CPU0       68   1   0   0
+SRC_CAN0INT14              0xF00385E8  0x00110447   0  CPU0       71   1   0   0
+SRC_CAN0INT15              0xF00385EC  0x00090446   0  CPU0       70   1   0   0
+SRC_CAN1INT0               0xF00385F0  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT1               0xF00385F4  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT2               0xF00385F8  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT3               0xF00385FC  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT4               0xF0038600  0x00100449   0  CPU0       73   1   0   0
+SRC_CAN1INT5               0xF0038604  0x00080448   0  CPU0       72   1   0   0
+SRC_CAN1INT6               0xF0038608  0x0008044B   0  CPU0       75   1   0   0
+SRC_CAN1INT7               0xF003860C  0x0010044A   0  CPU0       74   1   0   0
+SRC_CAN1INT8               0xF0038610  0x0008044D   0  CPU0       77   1   0   0
+SRC_CAN1INT9               0xF0038614  0x0010044C   0  CPU0       76   1   0   0
+SRC_CAN1INT10              0xF0038618  0x0010044F   0  CPU0       79   1   0   0
+SRC_CAN1INT11              0xF003861C  0x0008044E   0  CPU0       78   1   0   0
+SRC_CAN1INT12              0xF0038620  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT13              0xF0038624  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT14              0xF0038628  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT15              0xF003862C  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT0               0xF0038630  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT1               0xF0038634  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT2               0xF0038638  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT3               0xF003863C  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT4               0xF0038640  0x001C0451   0  CPU0       81   1   0   0
+SRC_CAN2INT5               0xF0038644  0x00040450   0  CPU0       80   1   0   0
+SRC_CAN2INT6               0xF0038648  0x00040453   0  CPU0       83   1   0   0
+SRC_CAN2INT7               0xF003864C  0x001C0452   0  CPU0       82   1   0   0
+SRC_CAN2INT8               0xF0038650  0x00040455   0  CPU0       85   1   0   0
+SRC_CAN2INT9               0xF0038654  0x001C0454   0  CPU0       84   1   0   0
+SRC_CAN2INT10              0xF0038658  0x001C0457   0  CPU0       87   1   0   0
+SRC_CAN2INT11              0xF003865C  0x00040456   0  CPU0       86   1   0   0
+SRC_CAN2INT12              0xF0038660  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT13              0xF0038664  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT14              0xF0038668  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT15              0xF003866C  0x00000000   0  CPU0        0   0   0   0
+Scanned 791 SRC nodes  |  Scope 48  |  Displayed 48  |  265.1 ms
+In scope: Enabled 28  Pending 0  Overflow 0
+Observations: Disabled+pending 0  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[combined] DO interrupt.cmm core0 pending
+AURIX SRC snapshot   Profile tc38x   Mode pending
+Target filter: CPU0   Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_XBAR0                  0xF0038030  0x01000000   0  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+Scanned 791 SRC nodes  |  Scope 776  |  Displayed 17  |  272.3 ms
+In scope: Enabled 49  Pending 17  Overflow 17
+Observations: Disabled+pending 17  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[issues] DO interrupt.cmm issues
+AURIX SRC snapshot   Profile tc38x   Mode issues
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_XBAR0                  0xF0038030  0x01000000   0  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR2              0xF0038698  0x0805148A   2  CPU1      138   1   0   1 OVERFLOW
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_GTMATOM32              0xF0038F28  0x08031CC9   3  CPU2      201   1   0   1 OVERFLOW
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 23  |  276.9 ms
+In scope: Enabled 64  Pending 17  Overflow 22
+Observations: Disabled+pending 17  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[enabled] DO interrupt.cmm enabled
+AURIX SRC snapshot   Profile tc38x   Mode enabled
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_ASCLIN9TX              0xF00380BC  0x00130464   0  CPU0      100   1   0   0
+SRC_ASCLIN9RX              0xF00380C0  0x000B0465   0  CPU0      101   1   0   0
+SRC_ASCLIN9ERR             0xF00380C4  0x000E0466   0  CPU0      102   1   0   0
+SRC_ASCLIN11TX             0xF00380D4  0x00130467   0  CPU0      103   1   0   0
+SRC_ASCLIN11RX             0xF00380D8  0x00060468   0  CPU0      104   1   0   0
+SRC_ASCLIN11ERR            0xF00380DC  0x001E0469   0  CPU0      105   1   0   0
+SRC_STM0SR0                0xF0038300  0x00130405   0  CPU0        5   1   0   0
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR0                0xF0038308  0x000A1406   2  CPU1        6   1   0   0
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR0                0xF0038310  0x000B1C07   3  CPU2        7   1   0   0
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR0                0xF0038318  0x00022408   4  CPU3        8   1   0   0
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+SRC_GETH2                  0xF0038588  0x00020478   0  CPU0      120   1   0   0
+SRC_GETH3                  0xF003858C  0x001A0479   0  CPU0      121   1   0   0
+SRC_GETH4                  0xF0038590  0x001C047A   0  CPU0      122   1   0   0
+SRC_GETH5                  0xF0038594  0x0004047B   0  CPU0      123   1   0   0
+SRC_GETH6                  0xF0038598  0x001A047C   0  CPU0      124   1   0   0
+SRC_GETH7                  0xF003859C  0x0002047D   0  CPU0      125   1   0   0
+SRC_GETH8                  0xF00385A0  0x000D047E   0  CPU0      126   1   0   0
+SRC_GETH9                  0xF00385A4  0x0015047F   0  CPU0      127   1   0   0
+SRC_CAN0INT0               0xF00385B0  0x001E043D   0  CPU0       61   1   0   0
+SRC_CAN0INT1               0xF00385B4  0x0006043C   0  CPU0       60   1   0   0
+SRC_CAN0INT2               0xF00385B8  0x0006043F   0  CPU0       63   1   0   0
+SRC_CAN0INT3               0xF00385BC  0x001E043E   0  CPU0       62   1   0   0
+SRC_CAN0INT8               0xF00385D0  0x00180441   0  CPU0       65   1   0   0
+SRC_CAN0INT9               0xF00385D4  0x00000440   0  CPU0       64   1   0   0
+SRC_CAN0INT10              0xF00385D8  0x00000443   0  CPU0       67   1   0   0
+SRC_CAN0INT11              0xF00385DC  0x00180442   0  CPU0       66   1   0   0
+SRC_CAN0INT12              0xF00385E0  0x00090445   0  CPU0       69   1   0   0
+SRC_CAN0INT13              0xF00385E4  0x00110444   0  CPU0       68   1   0   0
+SRC_CAN0INT14              0xF00385E8  0x00110447   0  CPU0       71   1   0   0
+SRC_CAN0INT15              0xF00385EC  0x00090446   0  CPU0       70   1   0   0
+SRC_CAN1INT4               0xF0038600  0x00100449   0  CPU0       73   1   0   0
+SRC_CAN1INT5               0xF0038604  0x00080448   0  CPU0       72   1   0   0
+SRC_CAN1INT6               0xF0038608  0x0008044B   0  CPU0       75   1   0   0
+SRC_CAN1INT7               0xF003860C  0x0010044A   0  CPU0       74   1   0   0
+SRC_CAN1INT8               0xF0038610  0x0008044D   0  CPU0       77   1   0   0
+SRC_CAN1INT9               0xF0038614  0x0010044C   0  CPU0       76   1   0   0
+SRC_CAN1INT10              0xF0038618  0x0010044F   0  CPU0       79   1   0   0
+SRC_CAN1INT11              0xF003861C  0x0008044E   0  CPU0       78   1   0   0
+SRC_CAN2INT4               0xF0038640  0x001C0451   0  CPU0       81   1   0   0
+SRC_CAN2INT5               0xF0038644  0x00040450   0  CPU0       80   1   0   0
+SRC_CAN2INT6               0xF0038648  0x00040453   0  CPU0       83   1   0   0
+SRC_CAN2INT7               0xF003864C  0x001C0452   0  CPU0       82   1   0   0
+SRC_CAN2INT8               0xF0038650  0x00040455   0  CPU0       85   1   0   0
+SRC_CAN2INT9               0xF0038654  0x001C0454   0  CPU0       84   1   0   0
+SRC_CAN2INT10              0xF0038658  0x001C0457   0  CPU0       87   1   0   0
+SRC_CAN2INT11              0xF003865C  0x00040456   0  CPU0       86   1   0   0
+SRC_VADCG2SR2              0xF0038698  0x0805148A   2  CPU1      138   1   0   1 OVERFLOW
+SRC_SMU0                   0xF00388D0  0x001304DC   0  CPU0      220   1   0   0
+SRC_GPSR00                 0xF0038990  0x000D0401   0  CPU0        1   1   0   0
+SRC_GPSR01                 0xF0038994  0x00141401   2  CPU1        1   1   0   0
+SRC_GPSR02                 0xF0038998  0x000B1C01   3  CPU2        1   1   0   0
+SRC_GPSR03                 0xF003899C  0x00172401   4  CPU3        1   1   0   0
+SRC_ASCLIN15TX             0xF0038A5C  0x001E046A   0  CPU0      106   1   0   0
+SRC_ASCLIN15RX             0xF0038A60  0x000C046B   0  CPU0      107   1   0   0
+SRC_ASCLIN15ERR            0xF0038A64  0x0017046C   0  CPU0      108   1   0   0
+SRC_GTMTIM21               0xF0038BD4  0x001F1482   2  CPU1      130   1   0   0
+SRC_GTMTIM30               0xF0038BF0  0x000E1483   2  CPU1      131   1   0   0
+SRC_GTMTIM31               0xF0038BF4  0x00151484   2  CPU1      132   1   0   0
+SRC_GTMTIM32               0xF0038BF8  0x00081485   2  CPU1      133   1   0   0
+SRC_GTMATOM32              0xF0038F28  0x08031CC9   3  CPU2      201   1   0   1 OVERFLOW
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 64  |  271.2 ms
+In scope: Enabled 64  Pending 17  Overflow 22
+Observations: Disabled+pending 17  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[dma] DO interrupt.cmm dma
+AURIX SRC snapshot   Profile tc38x   Mode active
+Target filter: DMA   Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+Scanned 791 SRC nodes  |  Scope 0  |  Displayed 0  |  264.9 ms
+In scope: Enabled 0  Pending 0  Overflow 0
+Observations: Disabled+pending 0  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+No SRC node matched the target/module filter.
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[invalid-core] DO interrupt.cmm core5
+Selected interrupt target is unavailable on this CPU profile.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[help] DO interrupt.cmm help
+DO interrupt.cmm [active|all|enabled|pending|overflow|issues] [core0..core5|dma] [module]
+Examples: DO interrupt.cmm   |   DO interrupt.cmm core0 pending   |   DO interrupt.cmm CAN
+Default scans every valid SRC and shows enabled, pending or overflow nodes. A module prefix shows all its nodes.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[missing-module] DO interrupt.cmm NOTREALMODULE
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter:    Module prefix: SRC_NOTREALMODULE
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+Scanned 791 SRC nodes  |  Scope 0  |  Displayed 0  |  259.9 ms
+In scope: Enabled 0  Pending 0  Overflow 0
+Observations: Disabled+pending 0  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+No SRC node matched the target/module filter.
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  CORE 0
+
+All cores running: true | PRACTICE: idle
+
+
+[mcp-combined] {"mode":"pending","target":"core0","module":"CAN"}
+AURIX SRC snapshot   Profile tc38x   Mode pending
+Target filter: CPU0   Module prefix: SRC_CAN
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+Scanned 791 SRC nodes  |  Scope 48  |  Displayed 0  |  254.2 ms
+In scope: Enabled 28  Pending 0  Overflow 0
+Observations: Disabled+pending 0  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+No rows matched the requested mode.
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+All cores running: true | PRACTICE: idle
+
+
+[mcp-module] {"module":"STM"}
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter:    Module prefix: SRC_STM
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_STM0SR0                0xF0038300  0x00130405   0  CPU0        5   1   0   0
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR0                0xF0038308  0x000A1406   2  CPU1        6   1   0   0
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR0                0xF0038310  0x000B1C07   3  CPU2        7   1   0   0
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR0                0xF0038318  0x00022408   4  CPU3        8   1   0   0
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+Scanned 791 SRC nodes  |  Scope 8  |  Displayed 8  |  261.6 ms
+In scope: Enabled 8  Pending 0  Overflow 4
+Observations: Disabled+pending 0  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+All cores running: true | PRACTICE: idle
+
+
+[mcp-filtered-all] {"mode":"all","target":"core1"}
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter: CPU1   Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_STM1SR0                0xF0038308  0x000A1406   2  CPU1        6   1   0   0
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_VADCG2SR2              0xF0038698  0x0805148A   2  CPU1      138   1   0   1 OVERFLOW
+SRC_GPSR01                 0xF0038994  0x00141401   2  CPU1        1   1   0   0
+SRC_GTMTIM21               0xF0038BD4  0x001F1482   2  CPU1      130   1   0   0
+SRC_GTMTIM30               0xF0038BF0  0x000E1483   2  CPU1      131   1   0   0
+SRC_GTMTIM31               0xF0038BF4  0x00151484   2  CPU1      132   1   0   0
+SRC_GTMTIM32               0xF0038BF8  0x00081485   2  CPU1      133   1   0   0
+Scanned 791 SRC nodes  |  Scope 8  |  Displayed 8  |  258.6 ms
+In scope: Enabled 8  Pending 0  Overflow 2
+Observations: Disabled+pending 0  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+All cores running: true | PRACTICE: idle
+
+Synthetic SRC fixture {"mode":"issues"} (no target register access)
+AURIX SRC snapshot   Profile tc38x   Mode issues
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TARGET    SRPN SRE SRR IOV  NOTE
+SRC_CPU0SB                 0xF0038000  0x0000042A  CPU0       42   1   0   0 SHARED_PRIO
+SRC_CAN0INT0/SRC_CAN_ALIAS 0xF00385B0  0x0000042A  CPU0       42   1   0   0 MAP_ALIASES SHARED_PRIO
+SRC_CAN0INT1               0xF00385B4  0x01000000  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_CAN0INT2               0xF00385B8  0x08003C01  RESERVED    1   1   0   1 OVERFLOW RESERVED_TOS
+SRC_CAN0INT3               0xF00385BC  0x00000400  CPU0        0   1   0   0 CPU_PRIO_0
+Scanned 5 SRC nodes  |  Scope 5  |  Displayed 5  |  3.5 ms
+In scope: Enabled 4  Pending 1  Overflow 1
+Observations: Disabled+pending 1  CPU priority 0 1  Reserved TOS 1  Shared CPU priority nodes 2
+Map: 1 additional labels share a physical SRC address.
+Shared CPU priorities may be intentional; inspect every source with that target and priority.
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+
+Synthetic SRC fixture {"mode":"issues","module":"CAN"} (no target register access)
+AURIX SRC snapshot   Profile tc38x   Mode issues
+Target filter:    Module prefix: SRC_CAN
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TARGET    SRPN SRE SRR IOV  NOTE
+SRC_CAN0INT0/SRC_CAN_ALIAS 0xF00385B0  0x0000042A  CPU0       42   1   0   0 MAP_ALIASES SHARED_PRIO
+SRC_CAN0INT1               0xF00385B4  0x01000000  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_CAN0INT2               0xF00385B8  0x08003C01  RESERVED    1   1   0   1 OVERFLOW RESERVED_TOS
+SRC_CAN0INT3               0xF00385BC  0x00000400  CPU0        0   1   0   0 CPU_PRIO_0
+Scanned 5 SRC nodes  |  Scope 4  |  Displayed 4  |  2.7 ms
+In scope: Enabled 3  Pending 1  Overflow 1
+Observations: Disabled+pending 1  CPU priority 0 1  Reserved TOS 1  Shared CPU priority nodes 1
+Map: 1 additional labels share a physical SRC address.
+Shared CPU priorities may be intentional; inspect every source with that target and priority.
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+
+Synthetic SRC fixture {"module":"CAN_ALIAS"} (no target register access)
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter:    Module prefix: SRC_CAN_ALIAS
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TARGET    SRPN SRE SRR IOV  NOTE
+SRC_CAN0INT0/SRC_CAN_ALIAS 0xF00385B0  0x0000042A  CPU0       42   1   0   0 MAP_ALIASES SHARED_PRIO
+Scanned 5 SRC nodes  |  Scope 1  |  Displayed 1  |  3.3 ms
+In scope: Enabled 1  Pending 0  Overflow 0
+Observations: Disabled+pending 0  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 1
+Map: 1 additional labels share a physical SRC address.
+Shared CPU priorities may be intentional; inspect every source with that target and priority.
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+
+Final synthetic fixture (no target SRC access):
+AURIX SRC snapshot   Profile tc38x   Mode issues
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_CPU0SB                 0xF0038000  0x0000042A   0  CPU0       42   1   0   0 SHARED_PRIO
+SRC_CAN0INT0/SRC_CAN_ALIAS 0xF00385B0  0x0000042A   0  CPU0       42   1   0   0 MAP_ALIASES SHARED_PRIO
+SRC_CAN0INT1               0xF00385B4  0x01000000   0  CPU0        0   0   1   0 DISABLED_PENDING
+SRC_CAN0INT2               0xF00385B8  0x08003C01   7  RESERVED    1   1   0   1 OVERFLOW RESERVED_TOS
+SRC_CAN0INT3               0xF00385BC  0x00000400   0  CPU0        0   1   0   0 CPU_PRIO_0
+Scanned 5 SRC nodes  |  Scope 5  |  Displayed 5  |  2.6 ms
+In scope: Enabled 4  Pending 1  Overflow 1
+Observations: Disabled+pending 1  CPU priority 0 1  Reserved TOS 1  Shared CPU priority nodes 2
+Map: 1 additional labels share a physical SRC address.
+Shared CPU priorities may be intentional; inspect every source with that target and priority.
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+
+[manual directory change and STM command, final state]
+D:\GG\Tool_Gp\t32mcp\lauterbach-skills\gp-trace32-interrupt-aurix\scripts
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter:    Module prefix: SRC_STM
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_STM0SR0                0xF0038300  0x00130405   0  CPU0        5   1   0   0
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR0                0xF0038308  0x000A1406   2  CPU1        6   1   0   0
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR0                0xF0038310  0x000B1C07   3  CPU2        7   1   0   0
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR0                0xF0038318  0x00022408   4  CPU3        8   1   0   0
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+Scanned 791 SRC nodes  |  Scope 8  |  Displayed 8  |  264.3 ms
+In scope: Enabled 8  Pending 0  Overflow 4
+Observations: Disabled+pending 0  CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+C:\Users\79006\Desktop\TC3XX
+SNOOPer records 112196
+TRACE method NONE
+B::Break.List
+________address_______|type________|method__|_____|
+QA_RUNNING TRUE  CORE 0
+
+{"instances":[{"cores":[{"core":0,"cpu":"TC389QP","cpu_family":"TRICORE","running":true,"selected":true,"state":"running"},{"core":1,"cpu":"TC389QP","cpu_family":"TRICORE","running":true,"selected":false,"state":"running"},{"core":2,"cpu":"TC389QP","cpu_family":"TRICORE","running":true,"selected":false,"state":"running"},{"core":3,"cpu":"TC389QP","cpu_family":"TRICORE","running":true,"selected":false,"state":"running"}],"port":20000,"practice":{"state":"idle"},"state":"connected"}]}
+
+[2026-12-21 IOV investigation; read-only]
+IOV is bit 27, verified against Infineon IfxSrc_bf.h. Split by current SRE state. All six enabled SRCs still had IOV set and their software ISR counters advanced over approximately one second. IOV was not cleared; a latched flag cannot establish when or how often overflow occurred.
+Counter window 1.007206 s
+STM0SR1 calls 50
+  RAW 8060414
+STM1SR1 calls 81
+  RAW 8021415
+STM2SR1 calls 29
+  RAW 81E1C16
+STM3SR1 calls 101
+  RAW 81F2417
+VADCG2SR2 calls 10052
+  RAW 805148A
+GTMATOM32 calls 10052
+  RAW 8031CC9
+Running TRUE 
+
+{"mode":"overflow"}
+AURIX SRC snapshot   Profile tc38x   Mode overflow
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR2              0xF0038698  0x0805148A   2  CPU1      138   1   0   1 OVERFLOW
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_GTMATOM32              0xF0038F28  0x08031CC9   3  CPU2      201   1   0   1 OVERFLOW
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 22  |  277.3 ms
+In scope:    SRC nodes 791  Pending 17  IOV set 22
+Enabled SRC:          64  Pending 0  IOV set 6
+Disabled SRC:         727  Pending 17  IOV set 16
+Observations: CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+
+{"module":"STM"}
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter:    Module prefix: SRC_STM
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_STM0SR0                0xF0038300  0x00130405   0  CPU0        5   1   0   0
+SRC_STM0SR1                0xF0038304  0x08060414   0  CPU0       20   1   0   1 OVERFLOW
+SRC_STM1SR0                0xF0038308  0x000A1406   2  CPU1        6   1   0   0
+SRC_STM1SR1                0xF003830C  0x08021415   2  CPU1       21   1   0   1 OVERFLOW
+SRC_STM2SR0                0xF0038310  0x000B1C07   3  CPU2        7   1   0   0
+SRC_STM2SR1                0xF0038314  0x081E1C16   3  CPU2       22   1   0   1 OVERFLOW
+SRC_STM3SR0                0xF0038318  0x00022408   4  CPU3        8   1   0   0
+SRC_STM3SR1                0xF003831C  0x081F2417   4  CPU3       23   1   0   1 OVERFLOW
+Scanned 791 SRC nodes  |  Scope 8  |  Displayed 8  |  267.4 ms
+In scope:    SRC nodes 8  Pending 0  IOV set 4
+Enabled SRC:          8  Pending 0  IOV set 4
+Disabled SRC:         0  Pending 0  IOV set 0
+Observations: CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+
+{"module":"CAN"}
+AURIX SRC snapshot   Profile tc38x   Mode all
+Target filter:    Module prefix: SRC_CAN
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_CAN0INT0               0xF00385B0  0x001E043D   0  CPU0       61   1   0   0
+SRC_CAN0INT1               0xF00385B4  0x0006043C   0  CPU0       60   1   0   0
+SRC_CAN0INT2               0xF00385B8  0x0006043F   0  CPU0       63   1   0   0
+SRC_CAN0INT3               0xF00385BC  0x001E043E   0  CPU0       62   1   0   0
+SRC_CAN0INT4               0xF00385C0  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT5               0xF00385C4  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT6               0xF00385C8  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT7               0xF00385CC  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN0INT8               0xF00385D0  0x00180441   0  CPU0       65   1   0   0
+SRC_CAN0INT9               0xF00385D4  0x00000440   0  CPU0       64   1   0   0
+SRC_CAN0INT10              0xF00385D8  0x00000443   0  CPU0       67   1   0   0
+SRC_CAN0INT11              0xF00385DC  0x00180442   0  CPU0       66   1   0   0
+SRC_CAN0INT12              0xF00385E0  0x00090445   0  CPU0       69   1   0   0
+SRC_CAN0INT13              0xF00385E4  0x00110444   0  CPU0       68   1   0   0
+SRC_CAN0INT14              0xF00385E8  0x00110447   0  CPU0       71   1   0   0
+SRC_CAN0INT15              0xF00385EC  0x00090446   0  CPU0       70   1   0   0
+SRC_CAN1INT0               0xF00385F0  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT1               0xF00385F4  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT2               0xF00385F8  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT3               0xF00385FC  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT4               0xF0038600  0x00100449   0  CPU0       73   1   0   0
+SRC_CAN1INT5               0xF0038604  0x00080448   0  CPU0       72   1   0   0
+SRC_CAN1INT6               0xF0038608  0x0008044B   0  CPU0       75   1   0   0
+SRC_CAN1INT7               0xF003860C  0x0010044A   0  CPU0       74   1   0   0
+SRC_CAN1INT8               0xF0038610  0x0008044D   0  CPU0       77   1   0   0
+SRC_CAN1INT9               0xF0038614  0x0010044C   0  CPU0       76   1   0   0
+SRC_CAN1INT10              0xF0038618  0x0010044F   0  CPU0       79   1   0   0
+SRC_CAN1INT11              0xF003861C  0x0008044E   0  CPU0       78   1   0   0
+SRC_CAN1INT12              0xF0038620  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT13              0xF0038624  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT14              0xF0038628  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN1INT15              0xF003862C  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT0               0xF0038630  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT1               0xF0038634  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT2               0xF0038638  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT3               0xF003863C  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT4               0xF0038640  0x001C0451   0  CPU0       81   1   0   0
+SRC_CAN2INT5               0xF0038644  0x00040450   0  CPU0       80   1   0   0
+SRC_CAN2INT6               0xF0038648  0x00040453   0  CPU0       83   1   0   0
+SRC_CAN2INT7               0xF003864C  0x001C0452   0  CPU0       82   1   0   0
+SRC_CAN2INT8               0xF0038650  0x00040455   0  CPU0       85   1   0   0
+SRC_CAN2INT9               0xF0038654  0x001C0454   0  CPU0       84   1   0   0
+SRC_CAN2INT10              0xF0038658  0x001C0457   0  CPU0       87   1   0   0
+SRC_CAN2INT11              0xF003865C  0x00040456   0  CPU0       86   1   0   0
+SRC_CAN2INT12              0xF0038660  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT13              0xF0038664  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT14              0xF0038668  0x00000000   0  CPU0        0   0   0   0
+SRC_CAN2INT15              0xF003866C  0x00000000   0  CPU0        0   0   0   0
+Scanned 791 SRC nodes  |  Scope 48  |  Displayed 48  |  276.0 ms
+In scope:    SRC nodes 48  Pending 0  IOV set 0
+Enabled SRC:          28  Pending 0  IOV set 0
+Disabled SRC:         20  Pending 0  IOV set 0
+Observations: CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+All four cores running, PRACTICE idle.
+
+[2026-12-21 authorized IOV clear/30 s observation on six enabled nodes]
+Read-only runtime snapshot:
+Core 0 current 32.59% recorded max 33.53%
+Core 1 current 43.74% recorded max 44.11%
+Core 2 current 54.21% recorded max 56.32%
+Core 3 current 1.95% recorded max 1.97%
+STM0SR1 monitor index 9 last 3.590 us max 5.130 us
+STM1SR1 monitor index 7 last 0.980 us max 4.180 us
+STM2SR1 monitor index 7 last 4.010 us max 5.050 us
+STM3SR1 monitor index 7 last 0.840 us max 3.340 us
+VADCG2SR2 monitor index 12 last 5.420 us max 9.170 us
+GTMATOM32 monitor index 8 last 31.770 us max 42.160 us
+Running TRUE 
+
+Access masks:
+ACCEN_CONFIG0 0FFFFFFFF
+TOS0_0 0FFFFFFFF
+TOS2_0 0FFFFFFFF
+TOS3_0 0FFFFFFFF
+TOS4_0 0FFFFFFFF
+Running TRUE 
+
+Method: preserve SRC[13:10,7:0] configuration in a 32-bit write, write IOVCLR=1, all other command bits zero. ECC recomputed by hardware. Readback verifies SRE/TOS/SRPN and ECC. User explicitly authorized clearing only the six enabled IOV flags.
+STM0SR1 pre 0x08060414
+STM1SR1 pre 0x08021415
+STM2SR1 pre 0x081E1C16
+STM3SR1 pre 0x081F2417
+VADCG2SR2 pre 0x0805148A
+GTMATOM32 pre 0x08031CC9
+STM0SR1 write 0x10000414 readback 0x00060414 IOV 0
+STM1SR1 write 0x10001415 readback 0x00021415 IOV 0
+STM2SR1 write 0x10001C16 readback 0x001E1C16 IOV 0
+STM3SR1 write 0x10002417 readback 0x001F2417 IOV 0
+VADCG2SR2 write 0x1000148A readback 0x0005148A IOV 0
+GTMATOM32 write 0x10001CC9 readback 0x00031CC9 IOV 0
+Elapsed_ms   STM0 STM1 STM2 STM3 ADC GTM (IOV)
+       3.6   0    0    0    0    0   0
+    1037.9   0    0    0    0    0   0
+    2070.1   0    0    0    0    0   0
+    3000.3   0    0    0    0    0   0
+    4031.5   0    0    0    0    0   0
+    5060.7   0    0    0    0    0   0
+    6092.2   0    0    0    0    0   0
+    7023.8   0    0    0    0    0   0
+    8053.9   0    0    0    0    0   0
+    9085.1   0    0    0    0    0   0
+   10012.3   0    0    0    0    0   0
+   11046.0   0    0    0    0    0   0
+   12076.1   0    0    0    0    0   0
+   13007.8   0    0    0    0    0   0
+   14038.9   0    0    0    0    0   0
+   15069.5   0    0    0    0    0   0
+   16100.5   0    0    0    0    0   0
+   17027.3   0    0    0    0    0   0
+   18057.2   0    0    0    0    0   0
+   19087.5   0    0    0    0    0   0
+   20017.3   0    0    0    0    0   0
+   21048.1   0    0    0    0    0   0
+   22079.1   0    0    0    0    0   0
+   23008.3   0    0    0    0    0   0
+   24040.2   0    0    0    0    0   0
+   25073.4   0    0    0    0    0   0
+   26001.5   0    0    0    0    0   0
+   27032.1   0    0    0    0    0   0
+   28061.9   0    0    0    0    0   0
+   29092.2   0    0    0    0    0   0
+   30021.3   0    0    0    0    0   0
+Final raw SRC values:
+STM0SR1 raw 0x00060414
+STM1SR1 raw 0x00021415
+STM2SR1 raw 0x001E1C16
+STM3SR1 raw 0x001F2417
+VADCG2SR2 raw 0x0005148A
+GTMATOM32 raw 0x00031CC9
+Running TRUE 
+
+[post-test full SRC overflow snapshot]
+AURIX SRC snapshot   Profile tc38x   Mode overflow
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_MTUDONE                0xF00380EC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR1              0xF0038674  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG0SR2              0xF0038678  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG1SR2              0xF0038688  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG2SR1              0xF0038694  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG3SR2              0xF00386A8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG5SR2              0xF00386C8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG6SR1              0xF00386D4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG7SR2              0xF00386E8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR0              0xF00386F0  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR1              0xF00386F4  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG8SR2              0xF00386F8  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG9SR2              0xF0038708  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR1             0xF0038714  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_VADCG10SR2             0xF0038718  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+SRC_PMSDTS                 0xF00388AC  0x09000000   0  CPU0        0   0   1   1 DISABLED_PENDING OVERFLOW
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 16  |  305.5 ms
+In scope:    SRC nodes 791  Pending 17  IOV set 16
+Enabled SRC:          64  Pending 0  IOV set 0
+Disabled SRC:         727  Pending 17  IOV set 16
+Observations: CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+All four cores running, PRACTICE idle.
+
+[2026-12-21 filter and explicit IOV clear update]
+User authorized this verification including the 16 currently flagged, disabled SRCs. Overflow mode only lists SRE=1 and IOV=1. Clear uses a single byte write at SRC+3, value 0x10 to set IOVCLR. No writes to SRR/SRE/TOS/SRPN/ECC; readback low 24 bits verified.
+AURIX SRC snapshot   Profile tc38x   Mode clear
+Target filter:    Module prefix: 
+Explicit IOV clear; enabled and disabled nodes within the selected scope.
+SRC_MTUDONE                0xF00380EC raw 0x09000000 -> 0x01000000  IOV=0
+SRC_VADCG0SR1              0xF0038674 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG0SR2              0xF0038678 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG1SR2              0xF0038688 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG2SR1              0xF0038694 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG3SR2              0xF00386A8 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG5SR2              0xF00386C8 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG6SR1              0xF00386D4 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG7SR2              0xF00386E8 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG8SR0              0xF00386F0 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG8SR1              0xF00386F4 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG8SR2              0xF00386F8 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG9SR2              0xF0038708 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG10SR1             0xF0038714 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_VADCG10SR2             0xF0038718 raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+SRC_PMSDTS                 0xF00388AC raw 0x09000000 -> 0x09000000  IOV still set/reasserted
+IOV clear: requested 16  writes 16  verified zero 1  still set after write 15  skipped 0
+Readback scope: 791 SRC nodes; IOV set enabled 0  disabled 15
+IOV may reassert as requests arrive. Query overflow to inspect enabled sources.
+Clear pass complete. Check enabled IOV again during the desired observation window.
+
+[manual clear CAN and overflow]
+AURIX SRC snapshot   Profile tc38x   Mode clear
+Target filter:    Module prefix: SRC_CAN
+Explicit IOV clear; enabled and disabled nodes within the selected scope.
+IOV clear: requested 0  writes 0  verified zero 0  still set after write 0  skipped 0
+Readback scope: 48 SRC nodes; IOV set enabled 0  disabled 0
+Clear pass complete. Check enabled IOV again during the desired observation window.
+AURIX SRC snapshot   Profile tc38x   Mode overflow
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+Scanned 791 SRC nodes  |  Scope 791  |  Displayed 0  |  321.7 ms
+In scope:    SRC nodes 791  Pending 17  IOV set 15
+Enabled SRC:          64  Pending 0  IOV set 0
+Disabled SRC:         727  Pending 17  IOV set 15
+Observations: CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+No rows matched the requested mode.
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+QA_RUNNING TRUE  Core 0
+
+[synthetic enabled and disabled IOV flags; no target read or write]
+AURIX SRC snapshot   Profile tc38x   Mode overflow
+Target filter:    Module prefix: 
+Read-only external memory access; sequential snapshot.
+SOURCE                     ADDRESS     RAW         TOS TARGET    SRPN SRE SRR IOV  NOTE
+SRC_CPU0SB                 0xF0038000  0x08000405   0  CPU0        5   1   0   1 OVERFLOW
+Scanned 3 SRC nodes  |  Scope 3  |  Displayed 1  |  2.4 ms
+In scope:    SRC nodes 3  Pending 1  IOV set 2
+Enabled SRC:          2  Pending 0  IOV set 1
+Disabled SRC:         1  Pending 1  IOV set 1
+Observations: CPU priority 0 0  Reserved TOS 0  Shared CPU priority nodes 0
+Snapshot complete. SRR is instantaneous; IOV is a latched flag, not an event count.
+
+{"instances":[{"cores":[{"core":0,"cpu":"TC389QP","cpu_family":"TRICORE","running":true,"selected":true,"state":"running"},{"core":1,"cpu":"TC389QP","cpu_family":"TRICORE","running":true,"selected":false,"state":"running"},{"core":2,"cpu":"TC389QP","cpu_family":"TRICORE","running":true,"selected":false,"state":"running"},{"core":3,"cpu":"TC389QP","cpu_family":"TRICORE","running":true,"selected":false,"state":"running"}],"port":20000,"practice":{"state":"idle"},"state":"connected"}]}

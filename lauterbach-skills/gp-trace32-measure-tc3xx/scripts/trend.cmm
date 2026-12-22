@@ -1,0 +1,209 @@
+; PowerView R.2020.09. Capture replaces the SNOOPer recording/configuration.
+; DO trend.cmm [check] [split] <var1> [var2 ...] [duration] [requested interval]
+; DO trend.cmm @cpu 10.s 10.ms
+; DO trend.cmm split @tasks 5.s 100.us
+; DO trend.cmm split @core0 5.s 1.ms
+; A running target and run-time memory access are required for capture.
+PRIVATE &args &item &rest &duration &interval &check &split &armed &stage
+PRIVATE &names &ranges &seen &key &bytes &n &records &first &last &mean
+PRIVATE &i &col &cols &rows &x &y &w &h &win
+ENTRY %LINE &args
+&armed=FALSE()
+&check=FALSE()
+&split=FALSE()
+&stage="arguments"
+ON ERROR JUMPTO failed
+&args=STRing.TRIM("&args")
+IF STRing.SPLIT("&args"," ",0.)=="check"
+(
+  &check=TRUE()
+  &args=STRing.TRIM(STRing.MID("&args",5.,STRing.LENgth("&args")))
+)
+IF STRing.SPLIT("&args"," ",0.)=="split"
+(
+  &split=TRUE()
+  &args=STRing.TRIM(STRing.MID("&args",5.,STRing.LENgth("&args")))
+)
+IF ("&args"=="")||("&args"=="help")
+  GOTO usage
+&names=""
+&ranges=""
+&seen="|"
+&duration=""
+&interval=""
+&n=0.
+WHILE "&args"!=""
+(
+  &item=STRing.SPLIT("&args"," ",0.)
+  &rest=STRing.TRIM(STRing.MID("&args",STRing.LENgth("&item"),STRing.LENgth("&args")))
+  &args="&rest"
+  IF "&item"=="@cpu"
+    &args="Gp_CpuLoadMonitor_rtCpuLoadCore0_vtst.CpuLoad_u32 Gp_CpuLoadMonitor_rtCpuLoadCore1_vtst.CpuLoad_u32 Gp_CpuLoadMonitor_rtCpuLoadCore2_vtst.CpuLoad_u32 Gp_CpuLoadMonitor_rtCpuLoadCore3_vtst.CpuLoad_u32 &rest"
+  ELSE IF "&item"=="@tasks"
+    &args="Gp_TaskTimeMon_rtMonDataCore0_vatst[1].TimeData_ptst.TaskRunTimeUs_f32 Gp_TaskTimeMon_rtMonDataCore0_vatst[2].TimeData_ptst.TaskRunTimeUs_f32 Gp_TaskTimeMon_rtMonDataCore0_vatst[3].TimeData_ptst.TaskRunTimeUs_f32 &rest"
+  ELSE IF "&item"=="@core0"
+    &args="Gp_CpuLoadMonitor_rtCpuLoadCore0_vtst.CpuLoad_u32 Gp_TaskTimeMon_rtMonDataCore0_vatst[3].TimeData_ptst.TaskRunTimeUs_f32 &rest"
+  ELSE IF STRing.SCAN("0123456789",STRing.MID("&item",0.,1.),0.)!=-1.
+  (
+    IF STRing.MID("&item",STRing.LENgth("&item")-1.,1.)!="s"
+      GOTO usage
+    IF "&duration"==""
+      &duration="&item"
+    ELSE IF "&interval"==""
+      &interval="&item"
+    ELSE
+      GOTO usage
+  )
+  ELSE
+  (
+    IF ("&duration"!="")||(&n>=16.)
+      GOTO usage
+    &stage="resolve &item"
+    &bytes=ADDRESS.RANGE.SIZE(Var.RANGE(&item))
+    IF (&bytes!=1.)&&(&bytes!=2.)&&(&bytes!=4.)
+    (
+      PRINT %ERROR "Use a fixed 1, 2 or 4 byte scalar: &item"
+      ENDDO
+    )
+    &key=FORMAT.HEX(8.,ADDRESS.OFFSET(Var.ADDRESS(&item)))
+    IF STRing.SCAN("&seen","|&key|",0.)!=-1.
+    (
+      PRINT %ERROR "Duplicate address: &item"
+      ENDDO
+    )
+    &seen="&seen&key|"
+    &names=STRing.TRIM("&names &item")
+    &ranges="&ranges Var.RANGE(&item)"
+    &n=&n+1.
+    IF &check
+      PRINT "0x&key  &item"
+  )
+)
+IF &n==0.
+  GOTO usage
+&stage="sample timing"
+IF "&duration"==""
+  &duration="1.s"
+IF "&interval"==""
+  &interval="100.us"
+IF (&interval<=0.s)||(&duration<&interval)
+  GOTO usage
+; Reserve a record for every channel in each requested sweep.
+&records=(&duration/&interval)*&n+256.
+IF &records>2000000.
+(
+  PRINT %ERROR "More than 2M records. Shorten the duration or increase the interval."
+  ENDDO
+)
+; R.2020.09 rejects a twelfth argument to DRAW.Var.
+IF (&n>11.)&&!&split
+(
+  PRINT "More than 11 channels. Using separate plots."
+  &split=TRUE()
+)
+IF &check
+(
+  PRINTF "Check OK  %u channels  &duration  &interval  %u records" &n &records
+  ENDDO
+)
+IF !STATE.RUN()
+(
+  PRINT %ERROR "Start the application first. No SNOOPer changes made."
+  ENDDO
+)
+IF (SNOOPer.STATE()==1.)||(SNOOPer.STATE()==3.)
+(
+  PRINT %ERROR "SNOOPer is active. Finish that recording first."
+  ENDDO
+)
+&stage="configure SNOOPer"
+SNOOPer.RESet
+SNOOPer.AutoArm OFF
+SNOOPer.Mode Memory
+SNOOPer.SIZE &records
+SNOOPer.Mode Fifo
+SNOOPer.Mode Changes OFF
+SNOOPer.Mode JITTER OFF
+SNOOPer.SELect &ranges
+SNOOPer.Mode StopAndGo OFF
+SNOOPer.Rate &interval
+SNOOPer.Init
+IF &n==1.
+  SNOOPer.state
+&stage="record"
+SNOOPer.Arm
+&armed=TRUE()
+WAIT !STATE.RUN() &duration
+SNOOPer.OFF
+&armed=FALSE()
+&records=SNOOPer.RECORDS()
+IF &records<&n
+(
+  PRINT %ERROR "No complete sample set. Check run-time memory access and duration."
+  ENDDO
+)
+
+&stage="draw"
+; Reuse only the plot windows belonging to this script.
+&i=0.
+WHILE &i<16.
+(
+  &win="GP_TREND_"+FORMAT.HEX(2.,&i)
+  IF WINdow.EXIST(&win)
+    WinCLEAR &win
+  &i=&i+1.
+)
+IF &n==1.
+  SNOOPer.List
+IF !&split
+(
+  WinPOS 0% 0% 95% 65% ,,, GP_TREND_00
+  SNOOPer.DRAW.Var %DEFault &names
+)
+ELSE
+(
+  &cols=(&n+3.)/4.
+  &rows=(&n+&cols-1.)/&cols
+  &w=FORMAT.Decimal(0.,98./&cols)+"%"
+  &h=FORMAT.Decimal(0.,96./&rows)+"%"
+  &i=0.
+  WHILE &i<&n
+  (
+    &col=&i/&rows
+    &x=FORMAT.Decimal(0.,&col*(98./&cols))+"%"
+    &y=FORMAT.Decimal(0.,(&i-&col*&rows)*(96./&rows))+"%"
+    &win="GP_TREND_"+FORMAT.HEX(2.,&i)
+    &item=STRing.SPLIT("&names"," ",&i)
+    WinPOS &x &y &w &h ,,, &win
+    SNOOPer.DRAW.Var %DEFault &item /ZoomTrack
+    &i=&i+1.
+  )
+)
+; Compare the same address over whole sweeps, ignoring an incomplete tail.
+&stage="timing summary"
+&first=SNOOPer.FIRST()
+&last=&first+((&records-1.)/&n)*&n
+IF (&last>&first)&&(SNOOPer.RECORD.OFFSET(&first)==SNOOPer.RECORD.OFFSET(&last))
+(
+  &mean=CONVert.TIMENSTOINT(SNOOPer.RECORD.TIME(&last)-SNOOPer.RECORD.TIME(&first))
+  &mean=&mean/1000.0/((&last-(&first))/&n)
+  PRINTF "%u channels  %u records  mean same-address interval %.2f us" &n &records &mean
+)
+ELSE
+  PRINTF "%u channels  %u records" &n &records
+IF &records>=SNOOPer.SIZE()
+  PRINT %ERROR "FIFO full. Earlier samples may be missing."
+IF !STATE.RUN()
+  PRINT %ERROR "Target halted during recording. Showing partial data."
+ENDDO
+
+usage:
+PRINT "DO trend.cmm [check] [split] <vars or @cpu/@tasks/@core0> [1.s] [100.us]"
+ENDDO
+
+failed:
+ON ERROR CONTinue
+PRINT %ERROR "&stage  " ERROR.MESSAGE() "  " ERROR.CMDLINE()
+IF &armed
+  SNOOPer.OFF
+ENDDO

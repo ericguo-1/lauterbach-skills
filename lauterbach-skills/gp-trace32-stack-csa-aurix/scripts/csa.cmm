@@ -1,0 +1,4 @@
+; {"interface":1,"strict":true,"arguments":{}}
+; AURIX CSA historical marker usage
+DO "~~~~/../lib/scan.cmm" csa
+ENDDO

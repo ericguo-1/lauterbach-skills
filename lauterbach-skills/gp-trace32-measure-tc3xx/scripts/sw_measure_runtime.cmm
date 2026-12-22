@@ -1,0 +1,1152 @@
+; TC3xx / PowerView R.2020.09. No Go, no CPU halt. See ../ReadMe.html.
+; DO measure.cmm Gp_IoMcuAdc_MainFunction 10
+; DO measure.cmm dist Gp_IoMcuAdc_MainFunction 100
+; DO measure.cmm dist Gp_IoMcuAdc_MainFunction nostop 5.s
+; DO measure.cmm dist Gp_Mux_MainFunction snoop 1.s
+; snoop replaces idle SNOOPer data/settings. TC38x Core 0.
+; DO measure.cmm dist 0xA 0xB 20 counter=completed_calls
+; A..B elapsed core cycles include interrupts, nested calls and preemption.
+; Use non-overlapping, matched A/B points. Save BMC settings beforehand.
+LOCAL &snoop &snActive &capacity &records
+LOCAL &first &second &third &fourth &extra &sixth &args &func &a &b &mode &option
+LOCAL &count &ms &window &check &live &core &area &timed &duration
+LOCAL &alpha &armedA &failed &reason &stage &configured &sampling
+LOCAL &n &cycles &sum &minimum &maximum &average &clock &scale &hits &ends
+LOCAL &len &value &digits &i &ch &last &estimate &dist &raw
+LOCAL &exits &total &slot &target &owned &single &counter &ref &known &addr
+LOCAL &cc &ic &snap &again &inst &prev &prevI &prevA &prevB &da &db &di
+LOCAL &origin &elapsed &stamp &direct &since &guard &primed &gaps &lost &races
+LOCAL &taskEnd &taskPeriod &caller &quick &poll
+LOCAL &icmin &icmax &changes &limit
+&caller=FALSE()
+&snActive=FALSE()
+&taskEnd=FALSE()
+&taskPeriod=""
+&armedA=FALSE()
+&configured=FALSE()
+&sampling=FALSE()
+&failed=FALSE()
+&owned=0.
+&total=0.
+&exits=""
+&n=0.
+&counter=""
+&timed=FALSE()
+&limit=8192.
+ENTRY &first &second &third &fourth &extra &sixth %LINE &args
+&area=AREA.SELECTed()
+&stage="setup"
+ON ERROR JUMPTO fault
+IF !AREA.EXIST(BMC_TIME)
+  AREA.Create BMC_TIME 140. 100.
+AREA.SELect BMC_TIME
+AREA.CLEAR BMC_TIME
+IF !WINdow.EXIST(BMC_TIME)
+(
+  WinPOS ,,,,,,BMC_TIME
+  AREA.view BMC_TIME
+)
+
+&stage="arguments"
+&func=""
+&a=""
+&b=""
+&option=""
+&mode=""
+&ms="1000"
+&check=FALSE()
+&dist=STRing.LOWER("&first")=="dist"
+; Declare at script scope so the array survives argument parsing.
+Var.NEWLOCAL long[8192] \gpRtSamples
+IF &dist
+(
+  IF STRing.LOWER("&second")=="demo"
+  (
+    IF ("&third"!="")||("&fourth"!="")||("&extra"!="")||("&sixth"!="")||("&args"!="")
+      JUMPTO usage
+    &scale=1.0
+    &minimum=10.
+    &maximum=15.
+    &n=10.
+    &raw="0000000C0000000A0000000B0000000D0000000A0000000F0000000B0000000A0000000C0000000A"
+    &i=0.
+    WHILE &i<&n
+    (
+      &value=STRing.MID("&raw",&i*8.,8.)
+      &value=Var.VALUE(\gpRtSamples[&i]=0x&value)
+      &i=&i+1.
+    )
+    PRINT "DEMO: 10 synthetic samples. No target access."
+    GOSUB distribution
+    GOTO finish
+  )
+  &first="&second"
+  &second="&third"
+  &third="&fourth"
+  &fourth="&extra"
+  &extra="&sixth"
+  &sixth=""
+)
+IF ("&first"=="")||("&first"=="help")
+  JUMPTO usage
+IF STRing.FIND("&first","=")
+(
+  IF &dist
+    JUMPTO usage
+  &args="&first &second &third &fourth &extra &sixth &args"
+  &func=STRing.SCANAndExtract("&args","function=","")
+  &a=STRing.SCANAndExtract("&args","start=","")
+  &b=STRing.SCANAndExtract("&args","end=","")
+  &mode=STRing.SCANAndExtract("&args","samples=","1")
+  &ms=STRing.SCANAndExtract("&args","timeout_ms=","1000")
+  &counter=STRing.SCANAndExtract("&args","counter=","")
+  &check=STRing.SCANAndExtract("&args","check=","no")=="yes"
+  IF ("&func"!="")&&(("&a"!="")||("&b"!=""))
+    JUMPTO usage
+)
+ELSE
+(
+  IF ("&args"!="")||("&sixth"!="")
+    JUMPTO usage
+  ; Optional trailing counter=<u32 incremented once per call>.
+  IF STRing.ComPare("&extra","counter=*")
+  (
+    &counter="&extra"
+    &extra=""
+  )
+  ELSE IF STRing.ComPare("&fourth","counter=*")&&("&extra"=="")
+  (
+    &counter="&fourth"
+    &fourth=""
+  )
+  ELSE IF STRing.ComPare("&third","counter=*")&&("&fourth"=="")
+  (
+    &counter="&third"
+    &third=""
+  )
+  ELSE IF STRing.ComPare("&second","counter=*")&&("&third"=="")
+  (
+    &counter="&second"
+    &second=""
+  )
+  IF "&counter"!=""
+  (
+    &counter=STRing.SCANAndExtract("&counter","counter=","")
+    IF "&counter"==""
+      JUMPTO usage
+  )
+  IF "&extra"!=""
+    JUMPTO usage
+  IF STRing.ComPare(STRing.LOWER("&first"),"0x*")||STRing.ComPare(STRing.LOWER("&first"),"p:0x*")
+  (
+    &a="&first"
+    &b="&second"
+    &mode="&third"
+    &option="&fourth"
+  )
+  ELSE
+  (
+    IF "&fourth"!=""
+      JUMPTO usage
+    &func="&first"
+    &mode="&second"
+    &option="&third"
+  )
+)
+IF ("&func"=="")&&(("&a"=="")||("&b"==""))
+  JUMPTO usage
+&mode=STRing.LOWER("&mode")
+&snoop="&mode"=="snoop"
+IF &snoop&&!&dist
+  JUMPTO usage
+&live=("&mode"=="nostop")||&snoop
+IF &dist&&(("&mode"=="check")||("&mode"=="")||STRing.ComPare("&mode","timeout_ms=*"))
+  JUMPTO usage
+IF "&mode"=="check"
+(
+  IF "&option"!=""
+    JUMPTO usage
+  &check=TRUE()
+  &mode=""
+)
+IF &live
+(
+  IF "&option"==""
+    &option="1.s"
+  &option=STRing.LOWER("&option")
+  IF !STRing.ComPare("&option","*s")
+    JUMPTO usage
+  &window=&option
+  IF (&window<=0.s)||(&window>60.s)
+    JUMPTO usage
+  IF &snoop&&((&window<1.ms)||(&window>8.s))
+    JUMPTO usage
+  IF &dist
+  (
+    &timed=TRUE()
+    &live=FALSE()
+    &duration=CONVert.TIMEUSTOINT(&window)
+    &count=&limit
+  )
+  ELSE
+  (
+    &duration=CONVert.TIMEUSTOINT(&window)
+    &count=0x7FFFFFFF
+  )
+)
+ELSE
+(
+  IF STRing.ComPare("&mode","timeout_ms=*")
+  (
+    IF "&option"!=""
+      JUMPTO usage
+    &option="&mode"
+    &mode=""
+  )
+  IF "&option"!=""
+  (
+    IF !STRing.ComPare("&option","timeout_ms=*")
+      JUMPTO usage
+    &ms=STRing.SCANAndExtract("&option","timeout_ms=","")
+  )
+  IF "&mode"==""
+    &mode="1"
+  &digits="&mode"
+  GOSUB decimalArg
+  &count=&value
+  &digits="&ms"
+  GOSUB decimalArg
+  IF (&count<1.)||(&count>&limit)||(&value<10.)||(&value>10000.)
+    JUMPTO usage
+  IF &dist&&(&count<2.)
+    JUMPTO usage
+  &ms=&value
+)
+
+&stage="target"
+&reason="Select a connected TC3xx core with the matching ELF loaded."
+IF !SYStem.Up()||!CPUIS("TC3*")
+  JUMPTO fail
+&core=CORE()
+&single=CORE.NUMBER()==1.
+&stage="resolve points"
+IF "&func"!=""
+(
+  &a=ADDRESS.OFFSET(sYmbol.BEGIN(&func))
+  PRINT "Function  &func"
+)
+ELSE
+(
+  IF !STRing.FIND("&a",":")
+    &a="P:&a"
+  IF !STRing.FIND("&b",":")
+    &b="P:&b"
+  &a=ADDRESS.OFFSET(&a)
+  &b=ADDRESS.OFFSET(&b)
+  &reason="Use distinct, halfword-aligned A and B addresses."
+  IF (&a==&b)||((&a%2.)!=0.)||((&b%2.)!=0.)
+    JUMPTO fail
+)
+&alpha=&a
+&stage="breakpoint check"
+&target=&a
+GOSUB checkPoint
+IF "&func"==""
+(
+  &target=&b
+  GOSUB checkPoint
+  &exits="P:&b|"
+  &total=1.
+)
+ELSE
+(
+  ; RETURN is a static search. It can miss optimized paths or tail calls.
+  &stage="scan return markers"
+  AREA.CLEAR BMC_TIME
+  Data.FindCODE &func RETURN "PRINT *"
+  &target=STRing.TRIM(AREA.LINE(BMC_TIME,0.))
+  WHILE "&target"!=""
+  (
+    &reason="Too many return markers. Use explicit A and B."
+    IF &total>=8.
+      JUMPTO fail
+    &exits="&target|&exits"
+    &total=&total+1.
+    &target=STRing.TRIM(AREA.LINE(BMC_TIME,-&total))
+  )
+  AREA.CLEAR BMC_TIME
+  PRINT "Function  &func"
+  IF (&core==0.)&&("&func"=="Gp_Pmic01_MainFunction")
+  (
+    &stage="verify PMIC caller"
+    &reason="Need one direct call in Base_Core0_10ms_Start. Use explicit A B."
+    GOSUB pmicExit
+    IF !&caller
+      JUMPTO fail
+  )
+  IF (&total==0.)&&(&core==0.)&&STRing.ComPare("&func","Os_Entry_OsTask_Core0_SchTab_*")
+    GOSUB taskExit
+  &reason="No static RET or verified task end. Use explicit A and B."
+  IF &total==0.
+    JUMPTO fail
+)
+PRINT "Core " %Decimal &core "   A " P:&a
+&slot=0.
+WHILE &slot<&total
+(
+  GOSUB getExit
+  &reason="A and B must be distinct. Select explicit points."
+  IF &target==&a
+    JUMPTO fail
+  IF "&func"==""
+    PRINT "B " P:&target
+  ELSE IF &caller
+    PRINT "B after call in Base_Core0_10ms_Start " P:&target
+  ELSE IF &taskEnd
+    PRINT "B before jump to Os_TerminateTask " P:&target
+  ELSE
+    PRINT "B before RET " P:&target
+  GOSUB checkPoint
+  &slot=&slot+1.
+)
+&ref=FALSE()
+&known=FALSE()
+; Prefer a counter written *inside* A..B, independent of instruction count.
+; The ADC running counter is incremented at the end of each initialized call.
+IF ("&counter"=="")&&CPUIS("TC38*")&&(&core<=3.)
+  GOSUB projectCounter
+IF "&counter"!=""
+(
+  &stage="resolve counter"
+  &reason="counter= must name a fixed 32-bit count incremented once per call."
+  IF ADDRESS.RANGE.SIZE(Var.RANGE(&counter))!=4.
+    JUMPTO fail
+  &addr=ADDRESS.OFFSET(Var.ADDRESS(&counter))
+  &ref=TRUE()
+  PRINT "Counter &counter"
+  IF &known
+    PRINT "Task proxy: requires exactly one call per task activation."
+)
+ELSE
+  PRINT "Pair check: live OTGSC0/1. If unavailable use counter=<u32>."
+IF &check
+(
+  PRINT "Check OK. No execution or BMC changes."
+  GOTO finish
+)
+&stage="run state"
+&reason="Start target first. No BMC changes made."
+IF !STATE.RUN()
+  JUMPTO fail
+IF &ref
+  &value=Data.Long(E:&addr)
+PRINT "No halt. A..B includes interrupts, nested calls and preemption."
+IF &snoop
+(
+  &stage="prepare SNOOPer"
+  &reason="Use TC38x Core 0 and a matching 32-bit call counter (counter=)."
+  IF !CPUIS("TC38*")||(&core!=0.)||!&ref
+    JUMPTO fail
+  &reason="SNOOPer busy. Finish and save the current recording first."
+  IF (SNOOPer.STATE()==1.)||(SNOOPer.STATE()==3.)
+    JUMPTO fail
+  &cc=0xF881FC04
+  &reason="Invalid counter address."
+  IF (&addr==&cc)||((&addr%4.)!=0.)
+    JUMPTO fail
+  &capacity=(&duration/10.+128.)*2.
+  SNOOPer.RESet
+  SNOOPer.AutoArm OFF
+  SNOOPer.Mode Memory
+  SNOOPer.SIZE &capacity
+  SNOOPer.Mode Fifo
+  SNOOPer.Mode Changes OFF
+  SNOOPer.Mode JITTER OFF
+  SNOOPer.SELect %Long E:&cc %Long E:&addr
+  SNOOPer.Mode StopAndGo OFF
+  SNOOPer.Rate 10.us
+  SNOOPer.Init
+  PRINT "SNOOPer  CCNT " E:&cc "   Count " E:&addr "   Requested 10 us"
+)
+&stage="configure BMC"
+CLOCK.ON
+&clock=BMC.CLOCK()
+&reason="No valid BMC clock."
+IF &clock<=0.
+  JUMPTO fail
+&scale=1000000.0/&clock
+&sum=0.
+&minimum=0xFFFFFFFF
+&maximum=0.
+&estimate=FALSE()
+BMC.ICNT.EVENT ON
+BMC.ICNT.ATOB ON
+&configured=TRUE()
+IF !&ref
+(
+  BMC.OTGSC0.EVENT Alpha
+  BMC.OTGSC1.EVENT Beta
+  BMC.Init
+)
+&stage="arm BMC"
+GOSUB armExits
+IF &single
+  Break.Set P:&alpha /Program /Onchip /Alpha
+ELSE
+  Break.Set P:&alpha /Program /Onchip /Alpha /CORE &core
+&armedA=TRUE()
+&reason="Alpha not installed. Check Break.List."
+IF !Break.Alpha.EXIST(P:&alpha)
+  JUMPTO fail
+IF &snoop
+(
+  &stage="capture SNOOPer"
+  &snActive=TRUE()
+  SNOOPer.Arm
+  WAIT !STATE.RUN() &window
+  SNOOPer.OFF
+  &snActive=FALSE()
+)
+ELSE IF &live&&!&ref
+(
+  &stage="continuous capture"
+  WAIT !STATE.RUN() &window
+)
+ELSE
+(
+  &sampling=TRUE()
+  GOSUB sampleCalls
+)
+&stage="disarm BMC"
+&reason="Unexpected halt or core change."
+IF !STATE.RUN()||(CORE()!=&core)
+  JUMPTO fail
+Break.Delete P:&alpha /Alpha
+&armedA=FALSE()
+IF &live&&!&ref
+(
+  ; Let an invocation already in flight finish before removing Beta.
+  GOSUB readClocks
+  &last=&cycles
+  RePeaT 5.
+  (
+    WAIT 1.ms
+    GOSUB readClocks
+    IF &cycles==&last
+      GOTO settled
+    &last=&cycles
+  )
+  &reason="No closing Beta. Check exit paths."
+  JUMPTO fail
+settled:
+  GOSUB readEvents
+  GOSUB validateTime
+  &n=&hits
+  &sum=&cycles
+)
+GOSUB releaseExits
+BMC.ICNT.ATOB OFF
+&configured=FALSE()
+&reason="Target halted or core changed. Discard capture."
+IF !STATE.RUN()||(CORE()!=&core)
+  JUMPTO fail
+&reason="Clock changed during capture."
+IF BMC.CLOCK()!=&clock
+  JUMPTO fail
+IF &snoop
+(
+  &sampling=TRUE()
+  GOSUB analyzeSnoop
+)
+IF &live&&(&ref)
+(
+  &stage="verify window"
+  &reason="No complete window. Check counter and A/B points."
+  IF (&n==0.)||(&gaps>0.)
+    JUMPTO fail
+  PRINTF "Window %.6f s   Cycles %u   Calls %u" (&elapsed/1000000.0) &sum &n
+  IF &known
+    &estimate=TRUE()
+)
+IF !&live
+(
+  &stage="verify samples"
+  IF &snoop
+    PRINTF "Window %.6f s  Stable changes %u  Unequal CCNT pairs %u" (&elapsed/1000000.0) &changes &races
+  ELSE
+    PRINTF "Window %.6f s  Stable changes %u  Retries %u" (&elapsed/1000000.0) &changes &races
+  PRINTF "Rejected intervals %u  Known calls in gaps %u" &gaps &lost
+  IF &gaps>0.
+    PRINT "PARTIAL: unresolved intervals excluded, valid calls only."
+  IF &timed&&(&n>=&limit)
+    PRINT "PARTIAL: sample limit reached before end of window."
+  &reason="Not enough complete calls. Increase window or timeout."
+  IF !&timed&&(&n<&count)
+    &reason="Timeout waiting for the next valid call."
+  IF &snoop&&(&changes==0.)
+    &reason="No stable CCNT change. Check A/B points and the window."
+  ELSE IF !&ref&&(&n==0.)
+    &reason="No isolated call. Check live OTGSC0/1 or use counter=<u32>."
+  ELSE IF &changes==0.
+    &reason="No complete A-B change. Check points, core and BMC.state."
+  ELSE IF !&primed||((&n==0.)&&(&gaps>0.))
+    &reason="No isolated call. Check live counters or use counter=<u32>."
+  IF !&timed&&(&n<&count)
+    JUMPTO fail
+  IF (&n==0.)||(&dist&&(&n<2.))
+    JUMPTO fail
+  &cycles=&last
+  IF !&quick
+    PRINTF "ICNT per call %u .. %u (no instruction-count filter)" &icmin &icmax
+)
+&average=(&sum*1.0)/&n
+PRINTF "Samples %u    Clock %.3f MHz" &n (&clock/1000000.0)
+PRINT "                 Cycles           us"
+IF !&live
+(
+  PRINTF "Last       %12u %12.3f" &cycles (&cycles*&scale)
+  PRINTF "Min        %12u %12.3f" &minimum (&minimum*&scale)
+  PRINTF "Max        %12u %12.3f" &maximum (&maximum*&scale)
+)
+IF &estimate
+  PRINTF "Estimate   %12.2f %12.3f" &average (&average*&scale)
+ELSE
+  PRINTF "Average    %12.2f %12.3f" &average (&average*&scale)
+IF &dist
+  GOSUB distribution
+GOTO finish
+
+
+analyzeSnoop:
+(
+  ; The two channels are read in sequence. Require CCNT, count, CCNT with
+  ; equal CCNT values before using the middle sample. Timestamps only bound the window and gaps.
+  PRIVATE &index &next &end &timeNS &prevNS &gapNS &peakNS &pairs &middle
+  PRIVATE &startCount &covered &startCC &gapCycles &badPairs
+  &stage="analyze SNOOPer"
+  &records=SNOOPer.RECORDS()
+  &reason="No complete SNOOPer pairs. Check E: access or lengthen the window."
+  IF &records<5.
+    JUMPTO fail
+  &reason="SNOOPer FIFO full. Shorten the capture."
+  IF &records>=SNOOPer.SIZE()
+    JUMPTO fail
+  &index=SNOOPer.FIRST()
+  &end=&index+&records
+  &reason="Unexpected SNOOPer addresses. Check the two memory channels."
+  IF SNOOPer.RECORD.OFFSET(&index)!=&cc
+    JUMPTO fail
+  &origin=SNOOPer.RECORD.TIME(&index)
+  &again=SNOOPer.RECORD.DATA(&index)&0x7FFFFFFF
+  &prev=&again
+  &quick=TRUE()
+  &primed=FALSE()
+  &changes=0.
+  &races=0.
+  &gaps=0.
+  &lost=0.
+  &icmin=0x7FFFFFFF
+  &icmax=0.
+  &inst=0.
+  &elapsed=0.
+  &stamp=0.
+  &guard=2147483648.0*&scale
+  &pairs=0.
+  &peakNS=0.
+  &prevNS=0.
+  &gapCycles=0.
+  &badPairs=0.
+  ; A partial sweep at the end is ignored, as is any stop latency.
+  WHILE ((&index+2.)<&end)&&(&n<&limit)
+  (
+    &middle=&index+1.
+    &next=&index+2.
+    &timeNS=CONVert.TIMENSTOINT(SNOOPer.RECORD.TIME(&next)-&origin)
+    IF &timeNS>(&duration*1000.)
+      GOTO snSummary
+    &reason="Invalid time order or missing SNOOPer channel."
+    IF (&timeNS<=&prevNS)||(SNOOPer.RECORD.OFFSET(&middle)!=&addr)||(SNOOPer.RECORD.OFFSET(&next)!=&cc)
+      JUMPTO fail
+    &gapNS=&timeNS-&prevNS
+    IF &gapNS>&peakNS
+      &peakNS=&gapNS
+    &pairs=&pairs+1.
+    &prevNS=&timeNS
+    &snap=SNOOPer.RECORD.DATA(&next)&0x7FFFFFFF
+    IF &snap!=&again
+      &races=&races+1.
+    ELSE IF &snap!=&prev
+    (
+      &elapsed=&timeNS/1000.
+      &hits=SNOOPer.RECORD.DATA(&middle)&0xFFFFFFFF
+      &ends=&hits
+      IF !&primed
+      (
+        &startCount=&hits
+        &startCC=&snap
+      )
+      ELSE
+      (
+        &reason="Counter reset, wrong counter or ambiguous CCNT wrap."
+        IF (((&hits-&prevA)&0xFFFFFFFF)>=0x80000000)||((&elapsed-&stamp)>=&guard)
+          JUMPTO fail
+        IF ((&hits-&prevA)&0xFFFFFFFF)!=1.
+        (
+          &gapCycles=&gapCycles+((&snap-&prev)&0x7FFFFFFF)
+          IF &hits==&prevA
+            &badPairs=&badPairs+1.
+        )
+      )
+      GOSUB acceptSnapshot
+    )
+    &again=&snap
+    &index=&next
+  )
+snSummary:
+  &reason="No paired samples in the requested window."
+  IF &pairs==0.
+    JUMPTO fail
+  &elapsed=&prevNS/1000.
+  PRINTF "CCNT intervals %u   Mean %.2f us   Max %.2f us" &pairs (&prevNS/(&pairs*1000.0)) (&peakNS/1000.0)
+  IF (&n<&limit)&&((&prevNS+&peakNS)<(&duration*1000.))
+    PRINT "PARTIAL: retained SNOOPer time shorter than requested."
+  IF &primed
+  (
+    &covered=(&prevA-&startCount)&0xFFFFFFFF
+    &reason="Inconsistent call or cycle totals. Discard capture."
+    IF (&covered!=(&n+&lost))||(((&prev-&startCC)&0x7FFFFFFF)!=((&sum+&gapCycles)&0x7FFFFFFF))
+      JUMPTO fail
+    &reason="CCNT changed without counter increment. Check counter= and A/B."
+    IF &badPairs>0.
+      JUMPTO fail
+    IF &covered>0.
+      PRINTF "Counter delta %u   Valid %.2f%%   First change used for sync" &covered (&n*100.0/&covered)
+  )
+  RETURN
+)
+
+pmicExit:
+(
+  ; PMIC also has an optimized tail call. Cover all paths at the caller.
+  PRIVATE &pc &lastPC &lenPC &ins &dest &found
+  &pc=ADDRESS.OFFSET(sYmbol.BEGIN(Base_Core0_10ms_Start))
+  &lastPC=ADDRESS.OFFSET(sYmbol.END(Base_Core0_10ms_Start))
+  &found=0.
+  WHILE &pc<=&lastPC
+  (
+    &lenPC=ADDRESS.INSTR.LEN(P:&pc)
+    IF (&lenPC!=2.)&&(&lenPC!=4.)
+      RETURN
+    &ins=STRing.LOWER(DISASSEMBLE.ADDRESS(P:&pc))
+    IF STRing.ComPare("&ins","call *")&&STRing.FIND("&ins","0x")
+    (
+      &dest=STRing.SCANAndExtract("&ins","0x","")
+      IF ADDRESS.OFFSET(P:0x&dest)==&a
+      (
+        &b=&pc+&lenPC
+        &found=&found+1.
+      )
+    )
+    &pc=&pc+&lenPC
+  )
+  IF (&found==1.)&&(&b<=&lastPC)
+  (
+    &caller=TRUE()
+    &exits="P:&b|"
+    &total=1.
+  )
+  RETURN
+)
+
+taskExit:
+(
+  ; RTA-OS tasks may end in a 32-bit tail jump. Accept only a known
+  ; task whose final J targets the OS symbol in the currently loaded ELF.
+  PRIVATE &pc &ins &dest
+  ON ERROR GOTO unsupportedEnd
+  IF "&func"=="Os_Entry_OsTask_Core0_SchTab_1ms"
+    &taskPeriod="1"
+  IF "&func"=="Os_Entry_OsTask_Core0_SchTab_5ms"
+    &taskPeriod="5"
+  IF "&func"=="Os_Entry_OsTask_Core0_SchTab_10ms_Offset1ms"
+    &taskPeriod="10"
+  IF "&func"=="Os_Entry_OsTask_Core0_SchTab_20ms_Offset2ms"
+    &taskPeriod="20"
+  IF "&func"=="Os_Entry_OsTask_Core0_SchTab_50ms_Offset4ms"
+    &taskPeriod="50"
+  IF "&func"=="Os_Entry_OsTask_Core0_SchTab_100ms_Offset3ms"
+    &taskPeriod="100"
+  IF "&func"=="Os_Entry_OsTask_Core0_SchTab_1000ms_Offset4ms"
+    &taskPeriod="1000"
+  IF "&taskPeriod"==""
+    RETURN
+  &pc=ADDRESS.OFFSET(sYmbol.END(&func))-3.
+  &ins=STRing.LOWER(DISASSEMBLE.ADDRESS(P:&pc))
+  IF (STRing.SPLIT("&ins"," ",0.)!="j")||!STRing.FIND("&ins","0x")
+    RETURN
+  &dest=STRing.SCANAndExtract("&ins","0x","")
+  IF ADDRESS.OFFSET(P:0x&dest)!=ADDRESS.OFFSET(sYmbol.BEGIN(Os_TerminateTask))
+    RETURN
+  &taskEnd=TRUE()
+  &exits="P:&pc|"
+  &total=1.
+unsupportedEnd:
+  RETURN
+)
+
+projectCounter:
+(
+  ; This fallback is optional for builds without the ZCU symbols.
+  ON ERROR GOTO noProject
+  IF &taskEnd
+    &counter="Os_cntTaskCore0Counter_vtst.TaskCntPed"+"&taskPeriod"+"ms_u32"
+  IF ("&func"=="Gp_IoMcuAdc_MainFunction")||("&func"=="")
+  (
+    IF &a==ADDRESS.OFFSET(sYmbol.BEGIN(Gp_IoMcuAdc_MainFunction))
+    (
+      PRIVATE &id
+      &id=FORMAT.Decimal(0.,&core)
+      &counter="Gp_IoMcuAdc_bufDetCore&id"+"_"+"ltst.RunCnt_u32"
+      GOTO validateProject
+    )
+  )
+  IF (&core==0.)&&(("&func"=="Gp_Mux_MainFunction")||("&func"==""))
+  (
+    IF &a==ADDRESS.OFFSET(sYmbol.BEGIN(Gp_Mux_MainFunction))
+    (
+      &counter="Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32"
+      &known=TRUE()
+    )
+  )
+  IF (&core==0.)&&(("&func"=="Gp_Pmic01_MainFunction")||("&func"==""))
+  (
+    IF &a==ADDRESS.OFFSET(sYmbol.BEGIN(Gp_Pmic01_MainFunction))
+    (
+      &counter="Os_cntTaskCore0Counter_vtst.TaskCntPed10ms_u32"
+      &known=TRUE()
+    )
+  )
+validateProject:
+  IF "&counter"!=""
+    &value=ADDRESS.OFFSET(Var.ADDRESS(&counter))
+  RETURN
+noProject:
+  &known=FALSE()
+  &counter=""
+  RETURN
+)
+
+sampleCalls:
+(
+  ; The host poll interval never enters the runtime calculation. A snapshot
+  ; must lie on a CCNT plateau. Ignore the first change (alignment only).
+  &stage="sample A-B"
+  ; For 1 ms and aggregated windows, skip optional ICNT and reuse the
+  ; final CCNT of a racing read as the first read of the next pair.
+  &quick=&ref&&(STRing.ComPare("&counter","*TaskCntPed1ms_u32")||&live)
+  &poll=0.
+  &inst=0.
+  &primed=FALSE()
+  &changes=0.
+  &races=0.
+  &gaps=0.
+  &lost=0.
+  &icmin=0xFFFFFFFF
+  &icmax=0.
+  &elapsed=0.
+  &since=0.
+  &stamp=0.
+  &guard=2147483648.0*&scale
+  &direct=CPUIS("TC38*")&&(&core<=3.)&&!&single
+  IF &direct
+  (
+    &cc=0xF881FC04+(&core*0x20000)
+    &ic=&cc+4.
+  )
+  GOSUB readTick
+  &prev=&snap
+  &origin=DATE.UnixTimeUS()
+  WHILE &n<&count
+  (
+    &elapsed=DATE.UnixTimeUS()-&origin
+    IF &elapsed<&stamp
+    (
+      &reason="Host time changed. Discard capture."
+      JUMPTO fail
+    )
+    IF &timed||&live
+    (
+      IF &elapsed>=&duration
+        RETURN
+    )
+    ELSE IF (&elapsed-&since)>=(&ms*1000.)
+      RETURN
+    &reason="Unexpected halt or core change."
+    IF (&poll%16.)==0.
+    (
+      IF !STATE.RUN()||(CORE()!=&core)
+        JUMPTO fail
+    )
+    &poll=&poll+1.
+    IF !&quick||(&snap==&prev)
+      GOSUB readTick
+    IF &snap!=&prev
+    (
+      IF &quick
+        &inst=0.
+      ELSE IF &direct
+        &inst=Data.Long(E:&ic)&0x7FFFFFFF
+      ELSE IF &single
+        &inst=BMC.COUNTER.BYNAME("ICNT")&0x7FFFFFFF
+      ELSE
+        &inst=BMC.COUNTER.BYNAME.CORE("ICNT",&core)&0x7FFFFFFF
+      IF &ref
+      (
+        &hits=Data.Long(E:&addr)
+        &ends=&hits
+      )
+      ELSE IF &single
+      (
+        &hits=BMC.COUNTER.BYNAME("OTGSC0")
+        &ends=BMC.COUNTER.BYNAME("OTGSC1")
+      )
+      ELSE
+      (
+        &hits=BMC.COUNTER.BYNAME.CORE("OTGSC0",&core)
+        &ends=BMC.COUNTER.BYNAME.CORE("OTGSC1",&core)
+      )
+      &again=&snap
+      GOSUB readTick
+      &elapsed=DATE.UnixTimeUS()-&origin
+      IF &elapsed<&stamp
+      (
+        &reason="Host time changed. Discard capture."
+        JUMPTO fail
+      )
+      IF &timed||&live
+      (
+        IF &elapsed>&duration
+          RETURN
+      )
+      ELSE IF (&elapsed-&since)>(&ms*1000.)
+        RETURN
+      IF &snap==&again
+        GOSUB acceptSnapshot
+      ELSE
+        &races=&races+1.
+    )
+  )
+  RETURN
+)
+
+readTick:
+(
+  IF &direct
+    &snap=Data.Long(E:&cc)&0x7FFFFFFF
+  ELSE IF &single
+    &snap=BMC.COUNTER.BYNAME("CLOCKS")&0x7FFFFFFF
+  ELSE
+    &snap=BMC.COUNTER.BYNAME.CORE("CLOCKS",&core)&0x7FFFFFFF
+  RETURN
+)
+
+acceptSnapshot:
+(
+  &changes=&changes+1.
+  IF &primed
+  (
+    &da=(&hits-&prevA)&0xFFFFFFFF
+    &db=(&ends-&prevB)&0xFFFFFFFF
+    &cycles=(&snap-&prev)&0x7FFFFFFF
+    &di=(&inst-&prevI)&0x7FFFFFFF
+    ; Only an aggregate may include multiple calls per interval.
+    IF &live&&(&da>0.)&&(&da<0x80000000)&&(&cycles>0.)&&((&elapsed-&stamp)<&guard)
+    (
+      &sum=&sum+&cycles
+      &n=&n+&da
+      &since=&elapsed
+    )
+    ELSE IF !&live&&(&da==1.)&&(&db==1.)&&(&quick||(&di>0.))&&(&cycles>0.)&&((&elapsed-&stamp)<&guard)
+    (
+      IF &dist
+        &value=Var.VALUE(\gpRtSamples[&n]=&cycles)
+      &last=&cycles
+      &sum=&sum+&cycles
+      IF &cycles<&minimum
+        &minimum=&cycles
+      IF &cycles>&maximum
+        &maximum=&cycles
+      IF &di<&icmin
+        &icmin=&di
+      IF &di>&icmax
+        &icmax=&di
+      &n=&n+1.
+      &since=&elapsed
+    )
+    ELSE
+    (
+      &gaps=&gaps+1.
+      IF (&da==&db)&&(&da<0x80000000)
+        &lost=&lost+&da
+    )
+  )
+  ELSE
+  (
+    &primed=TRUE()
+    &since=&elapsed
+  )
+  &prev=&snap
+  &prevI=&inst
+  &prevA=&hits
+  &prevB=&ends
+  &stamp=&elapsed
+  RETURN
+)
+
+
+distribution:
+(
+  ; Sort only after releasing the trace markers. Shell sort uses no target data.
+  PRIVATE &stride &idx &pos &prior &item &key &pos50 &pos95 &pos99
+  PRIVATE &low &high &width &bin &bar &stars &p50 &p95 &p99
+  &stage="distribution"
+  &stride=&n/2.
+  WHILE &stride>0.
+  (
+    &idx=&stride
+    WHILE &idx<&n
+    (
+      &key=Var.VALUE(\gpRtSamples[&idx])
+      &pos=&idx
+      WHILE &pos>=&stride
+      (
+        &prior=&pos-&stride
+        &item=Var.VALUE(\gpRtSamples[&prior])
+        IF &item<=&key
+          GOTO insertKey
+        &value=Var.VALUE(\gpRtSamples[&pos]=&item)
+        &pos=&prior
+      )
+insertKey:
+      &value=Var.VALUE(\gpRtSamples[&pos]=&key)
+      &idx=&idx+1.
+    )
+    &stride=&stride/2.
+  )
+  &pos50=(50.*&n-1.)/100.
+  &pos95=(95.*&n-1.)/100.
+  &pos99=(99.*&n-1.)/100.
+  &p50=Var.VALUE(\gpRtSamples[&pos50])
+  &p95=Var.VALUE(\gpRtSamples[&pos95])
+  &p99=Var.VALUE(\gpRtSamples[&pos99])
+  PRINTF "P50 %.3f us   P95 %.3f us   P99 %.3f us" (&p50*&scale) (&p95*&scale) (&p99*&scale)
+  PRINT "Up to (us)   Count   Share    Histogram"
+  &width=(&maximum-&minimum)/10.+1.
+  &low=&minimum
+  &pos=0.
+  WHILE &low<=&maximum
+  (
+    &high=&low+&width-1.
+    IF &high>&maximum
+      &high=&maximum
+    &bin=0.
+    WHILE &pos<&n
+    (
+      &item=Var.VALUE(\gpRtSamples[&pos])
+      IF &item>&high
+        GOTO nextBin
+      &bin=&bin+1.
+      &pos=&pos+1.
+    )
+nextBin:
+    &bar=""
+    IF &bin>0.
+    (
+      &stars=(&bin*30.+&n-1.)/&n
+      &bar="#">>(&stars-1.)
+    )
+    PRINTF "%10.3f   %5u  %6.1f%%   %s" (&high*&scale) &bin (&bin*100.0/&n) "&bar"
+    &low=&high+1.
+  )
+  RETURN
+)
+
+decimalArg:
+(
+  ; Parse an optional decimal dot independently of SETUP.RADIX.
+  &i=0.
+  &value=0.
+  &len=STRing.LENgth("&digits")
+  IF STRing.MID("&digits",&len-1.,1.)=="."
+    &len=&len-1.
+  IF (&len<1.)||(&len>5.)
+    JUMPTO usage
+  WHILE &i<&len
+  (
+    &ch=STRing.MID("&digits",&i,1.)
+    IF STRing.SCAN("0123456789","&ch",0.)==-1.
+      JUMPTO usage
+    &value=&value*10.+&ch
+    &i=&i+1.
+  )
+  RETURN
+)
+
+checkPoint:
+(
+  IF Break.Program.EXIST(P:&target)||Break.Alpha.EXIST(P:&target)||Break.Beta.EXIST(P:&target)
+  (
+    &reason="Measurement point already in use. Check Break.List."
+    PRINT "Conflict at " P:&target
+    JUMPTO fail
+  )
+  RETURN
+)
+
+getExit:
+(
+  &target=STRing.SPLIT("&exits","|",&slot)
+  &target=ADDRESS.OFFSET(&target)
+  RETURN
+)
+
+armExits:
+(
+  ; Track successful installations only, so partial setup can be unwound.
+  WHILE &owned<&total
+  (
+    &slot=&owned
+    GOSUB getExit
+    IF &single
+      Break.Set P:&target /Program /Onchip /Beta
+    ELSE
+      Break.Set P:&target /Program /Onchip /Beta /CORE &core
+    &owned=&owned+1.
+    &reason="Beta not installed. Check Break.List."
+    IF !Break.Beta.EXIST(P:&target)
+      JUMPTO fail
+  )
+  RETURN
+)
+
+releaseExits:
+(
+  WHILE &owned>0.
+  (
+    &slot=&owned-1.
+    GOSUB getExit
+    Break.Delete P:&target /Beta
+    &owned=&slot
+  )
+  RETURN
+)
+
+readClocks:
+(
+  &stage="read BMC"
+  &reason="Selected core changed during capture."
+  IF CORE()!=&core
+    JUMPTO fail
+  &reason="CLOCKS overflow. Shorten the interval."
+  IF &single
+  (
+    &cycles=BMC.COUNTER.BYNAME("CLOCKS")
+    IF BMC.OVERFLOW.BYNAME("CLOCKS")
+      JUMPTO fail
+  )
+  ELSE
+  (
+    &cycles=BMC.COUNTER.BYNAME.CORE("CLOCKS",&core)
+    IF BMC.OVERFLOW.BYNAME.CORE("CLOCKS",&core)
+      JUMPTO fail
+  )
+  RETURN
+)
+
+readEvents:
+(
+  ; Same divisor as the supplied TriCore avg_nostop_capture.cmm.
+  ; Never sum data from other cores in an SMP session.
+  IF &single
+  (
+    &hits=BMC.COUNTER.BYNAME("OTGSC0")
+    &ends=BMC.COUNTER.BYNAME("OTGSC1")
+  )
+  ELSE
+  (
+    &hits=BMC.COUNTER.BYNAME.CORE("OTGSC0",&core)
+    &ends=BMC.COUNTER.BYNAME.CORE("OTGSC1",&core)
+  )
+  PRINTF "Alpha=%u  Beta=%u  CLOCKS=%u" &hits &ends &cycles
+  &reason="Trigger counter overflow. Shorten the interval."
+  IF &single
+  (
+    IF BMC.OVERFLOW.BYNAME("OTGSC0")||BMC.OVERFLOW.BYNAME("OTGSC1")
+      JUMPTO fail
+  )
+  ELSE IF BMC.OVERFLOW.BYNAME.CORE("OTGSC0",&core)||BMC.OVERFLOW.BYNAME.CORE("OTGSC1",&core)
+    JUMPTO fail
+  IF !&single&&((&hits==0.)||(&ends==0.))
+    PRINTF "All cores (diagnostic only) Alpha=%u Beta=%u" BMC.COUNTER.BYNAME("OTGSC0") BMC.COUNTER.BYNAME("OTGSC1")
+  &reason="No Alpha. Check selected core, entry and OTGSC0."
+  IF &hits==0.
+    JUMPTO fail
+  &reason="No Beta. Check exit paths and OTGSC1."
+  IF &ends==0.
+    JUMPTO fail
+  &reason="Too few exits. Check tail calls or use explicit A and B."
+  IF &ends<&hits
+    JUMPTO fail
+  IF &ends>&hits
+  (
+    PRINT "Extra Beta events. Estimate uses Alpha count."
+    &estimate=TRUE()
+  )
+  RETURN
+)
+
+validateTime:
+(
+  &reason="No cycles counted. Check BMC.state and the target core."
+  IF &cycles==0.
+    JUMPTO fail
+  IF &clock==0.
+    &clock=BMC.CLOCK()
+  &reason="Clock missing or changed. Check CLOCK and BMC.CLOCK."
+  IF (&clock<=0.)||(BMC.CLOCK()!=&clock)
+    JUMPTO fail
+  &scale=1000000.0/&clock
+  RETURN
+)
+
+usage:
+&reason="Use 1..8192 calls (dist: 2..8192), or nostop [duration]."
+PRINT "DO measure.cmm func1 [10 [timeout_ms=5000] | nostop 1.s | check]"
+PRINT "DO measure.cmm dist func1 100   or   DO measure.cmm dist demo"
+PRINT "DO measure.cmm dist func1 nostop 5.s"
+PRINT "DO measure.cmm dist func1 snoop 1.s [counter=completed_calls]  (1.ms..8.s)"
+PRINT "DO measure.cmm dist 0xA 0xB 20 counter=completed_calls"
+JUMPTO fail
+
+fault:
+ON ERROR CONTinue
+PRINT %ERROR ERROR.MESSAGE() "  " ERROR.CMDLINE()
+&reason="TRACE32 command failed. See the previous line."
+fail:
+&failed=TRUE()
+finish:
+ON ERROR CONTinue
+IF &snActive
+  SNOOPer.OFF
+IF &armedA
+  Break.Delete P:&alpha /Alpha
+IF &owned>0.
+  GOSUB releaseExits
+IF &configured
+  BMC.ICNT.ATOB OFF
+IF (&failed)&&(&sampling)
+  PRINTF "Incomplete capture: %u accepted. No complete result." &n
+IF &failed
+  PRINT %ERROR "&stage: " "&reason"
+AREA.SELect &area
+ENDDO

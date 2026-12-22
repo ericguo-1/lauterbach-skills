@@ -1,0 +1,49 @@
+LAUTERBACH TRACE32 AGENT SKILLS LICENSE
+
+Copyright (C) 1989-2026 Lauterbach GmbH. All rights reserved.
+
+This license applies to the Lauterbach TRACE32 agent skills ("Skills"): every file in
+this skill directory, including SKILL.md, scripts, references and templates,
+and any update of these files.
+
+1. The Skills are part of the TRACE32 Software Product. The TRACE32 End-User License
+   Agreement ("EULA") applies to the Skills, as amended by this license. The EULA is
+   part of every TRACE32 installation (licenses/license_trace32.txt). In case of
+   conflict, this license prevails for the Skills.
+
+2. The Skills are licensed for use with TRACE32(R) only, to Lauterbach customers with a
+   valid TRACE32 license and an active maintenance contract.
+
+3. You may:
+   a) install the Skills on the computers of your organization and use them with an AI
+      agent to operate TRACE32;
+   b) let the AI agent transmit the content of the Skills to the provider of the AI
+      model that the agent uses (e.g. a cloud LLM service), as far as this is needed to
+      operate the agent. This permission extends EULA section 7b;
+   c) modify the Skills for internal use within your organization. Modified Skills
+      remain subject to this license. This permission extends EULA section 1f;
+   d) use templates and code snippets of the Skills in your own PRACTICE scripts,
+      tests and skills.
+
+   Skills, scripts and other content that you or your AI agent create, also with the
+   help of the Skills (e.g. lauterbach-trace32-skill-creator), are yours. They do not
+   need to carry this license or a Lauterbach copyright notice. This license only
+   covers the parts that you copy from the Skills beyond templates and code snippets.
+
+4. You may not, unless Lauterbach agrees in writing:
+   a) redistribute, publish, sublicense, sell or otherwise make available the Skills or
+      modified versions of them to third parties, e.g. in public repositories, skill
+      marketplaces, plugins, or bundled with other products;
+   b) remove or alter this license file or the copyright notices in the files.
+
+5. Lauterbach provides updates of the Skills via its t32chat service. Updates are
+   subject to this license. Lauterbach is not obliged to provide updates or to keep
+   the service available.
+
+6. The Skills instruct AI agents, whose actions are not fully predictable. You are
+   responsible for reviewing and approving the actions of the agent on your systems
+   and targets. The Skills are provided "as is". The limitations of warranty and
+   liability of the EULA apply, also to actions that an AI agent takes based on the Skills.
+
+7. This license ends together with your TRACE32 license (EULA section 6), or when you
+   no longer have access to t32chat.

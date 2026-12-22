@@ -1,0 +1,4 @@
+; {"interface":1,"strict":true,"arguments":{}}
+; AURIX stack historical write high-water mark
+DO "~~~~/../lib/scan.cmm" stack
+ENDDO

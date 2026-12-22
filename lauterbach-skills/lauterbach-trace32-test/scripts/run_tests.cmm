@@ -1,0 +1,129 @@
+; @Copyright: (C) 1989-2026 Lauterbach GmbH, licensed for use with TRACE32(R) only, see the skill's LICENSE.txt
+; Run the PRACTICE unit test framework lbtest.
+; Execution policy: not under `strict`
+;   It runs the test scripts in workingdir, i.e. any PRACTICE code.
+;
+; {
+;   "interface": 1,
+;   "strict": false,
+;   "arguments": {
+;     "workingdir": {"type": "string", "optional": true},
+;     "configdir": {"type": "string", "optional": true},
+;     "debugmode": {"enum": ["failedassertion", "unhandlederror"], "optional": true},
+;     "verbose": {"enum": ["true", "false"], "optional": true},
+;     "lbtest": {"type": "string", "optional": true}
+;   }
+; }
+;
+; Example:
+; { "workingdir": "C:/tests/demo", "debugmode": "failedassertion" }
+
+; ----- MCP tool script setup boilerplate ---------------
+; prepare error handling and AREA window print output
+ERROR.RESet
+ON ERROR JUMPTO errorcleanup
+PRinTer.Area
+
+; get the current script path
+LOCAL &script_file &abs_path
+&script_file=OS.PresentPracticeFile()
+&abs_path=OS.FILE.ABSPATH("&script_file")
+
+; macros for input line and parsed input vars
+PRIVATE &line &workingdir &configdir &debugmode &verbose &lbtest &options &ppd &file &summary
+; read input line
+ENTRY %LINE &line
+
+; output header
+PRINT ""
+PRINT %WARNING "[MCP start] (&abs_path), args: &line"
+
+; parse, validate, and transform input data
+; default lbtest: the lbtest.cmm shipped next to this script
+&ppd=OS.PresentPracticeDirectory()
+&workingdir=STRing.SCANAndExtract("&line","workingdir=",OS.PresentWorkingDirectory())
+&configdir=STRing.SCANAndExtract("&line","configdir=","")
+&debugmode=STRing.SCANAndExtract("&line","debugmode=","")
+&verbose=STRing.LoWeR(STRing.SCANAndExtract("&line","verbose=","false"))
+&lbtest=STRing.SCANAndExtract("&line","lbtest=","&ppd/lbtest.cmm")
+
+&workingdir=STRing.Replace("&workingdir","\","/",0)
+
+IF ("&debugmode"!="")&&("&debugmode"!="failedassertion")&&("&debugmode"!="unhandlederror")
+(
+  PRINT %ERROR "Error: parameter 'debugmode' must be failedassertion or unhandlederror (got '&debugmode')."
+  PRINT %WARNING "[MCP end]"
+  ENDDO
+)
+IF ("&verbose"!="true")&&("&verbose"!="false")
+(
+  PRINT %ERROR "Error: parameter 'verbose' must be true or false (got '&verbose')."
+  PRINT %WARNING "[MCP end]"
+  ENDDO
+)
+IF !OS.DIR("&workingdir")
+(
+  PRINT %ERROR "Error: working directory '&workingdir' does not exist on the PowerView host."
+  PRINT %WARNING "[MCP end]"
+  ENDDO
+)
+&file=OS.FIRSTFILE("&workingdir/test_*.cmm")
+IF "&file"==""
+(
+  PRINT %ERROR "Error: no test case 'test_*.cmm' found in '&workingdir'."
+  PRINT %WARNING "[MCP end]"
+  ENDDO
+)
+IF !OS.FILE.readable("&lbtest")
+(
+  PRINT %ERROR "Error: lbtest '&lbtest' does not exist on the PowerView host."
+  PRINT %WARNING "[MCP end]"
+  ENDDO
+)
+
+; ----- main script logic -------------------------------
+&options="--workingdir=&workingdir"
+IF "&configdir"!=""
+(
+  &options="&options --configdir=&configdir"
+)
+IF "&debugmode"!=""
+(
+  &options="&options --debugmode=&debugmode"
+)
+IF "&verbose"=="true"
+(
+  &options="&options --verbose"
+)
+
+DO "&lbtest" &options
+
+; lbtest writes the results to files, print the summary as result
+&summary="&workingdir/lbtest_summary.log"
+PRINT "Logs: &workingdir/lbtest.log, &summary"
+IF OS.FILE.readable("&summary")
+(
+  WinPrint.TYPE "&summary"
+)
+
+; ----- cleanup and error handling boilerplate ----------
+JUMPTO cleanup
+
+errorcleanup:
+(
+  ; prevent further nested errors - could lead to infinite loop
+  ON ERROR CONTinue
+  PRINT %ERROR "^^^ (error message on previous line): Encountered error during execution, caused by '" ERROR.CMDLINE() "'"
+  PRINT %ERROR "[t32mcp: script failed]"
+  PRINT %WARNING "[MCP end]"
+  ERROR.RESet
+  ON ERROR inherit
+  ENDDO
+)
+
+cleanup:
+(
+  PRINT %WARNING "[MCP end]"
+  ON ERROR inherit
+  ENDDO
+)

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURIX Stack 与 CSA 容量检查</title>
+<style>
+:root { color-scheme: light; --ink: #203246; --blue: #1e5e8a; --line: #dbe4ed; --muted: #52667a; }
+* { box-sizing: border-box; }
+body { margin:0; background:#f5f7fa; color:var(--ink); font:15px/1.75 "Microsoft YaHei", "Segoe UI", sans-serif; }
+main { max-width:970px; margin:0 auto; padding:42px 24px 72px; }
+header { padding-bottom:20px; border-bottom:2px solid var(--blue); margin-bottom:26px; }
+h1 { margin:0 0 8px; font-size:30px; line-height:1.35; }
+h2 { margin:0 0 14px; font-size:21px; color:var(--blue); }
+h3 { margin:14px 0 6px; font-size:16px; }
+p { margin:8px 0; }
+section { margin:18px 0; padding:22px 26px; background:white; border:1px solid var(--line); border-radius:8px; }
+.codebox { position:relative; background:#192b3d; color:#f3f7fb; border-radius:6px; margin:10px 0; }
+pre { margin:0; padding:14px 18px; overflow:auto; font:14px/1.6 Consolas,monospace; }
+.codebox pre { padding-right:84px; }
+button { position:absolute; top:8px; right:8px; padding:4px 12px; background:#e4edf6; color:#214762; border:0; border-radius:4px; cursor:pointer; }
+code { font-family:Consolas,monospace; font-size:0.94em; overflow-wrap:anywhere; }
+table { border-collapse:collapse; width:100%; margin:12px 0; }
+th,td { border-bottom:1px solid var(--line); text-align:left; padding:9px 11px; vertical-align:top; }
+th { background:#eef3f7; font-weight:600; }
+.note { color:var(--muted); font-size:14px; }
+a { color:var(--blue); }
+@media(max-width:640px){main{padding:22px 12px 40px}section{padding:15px}th,td{padding:6px}h1{font-size:25px}}
+</style>
+</head>
+<body><main>
+<header><h1>AURIX Stack 与 CSA 容量检查</h1><p>TC2xx / TC3xx · TRACE32 PRACTICE · 不停核内存标记扫描 · 无需 MCDS</p></header>
+<section>
+<h2>一、日常使用</h2>
+<p>保持应用运行，在 TRACE32 中将当前目录切换到本工具的 <code>scripts/</code> 目录，执行下列任一命令。</p>
+<h3>Stack 历史使用水位</h3>
+<div class="codebox"><pre>DO stack.cmm</pre><button type="button">复制</button></div>
+<p>扫描已配置的 USTACK、ISTACK 等软件栈，显示历史使用字节数和剩余空间。</p>
+<h3>CSA 历史使用量</h3>
+<div class="codebox"><pre>DO csa.cmm</pre><button type="button">复制</button></div>
+<p>逐块读取 CSA 初始化标记，统计历史已覆盖的块数和仍保留标记的块数。每块 64 字节。</p>
+</section>
+<section>
+<h2>二、首次适配工程</h2>
+<p>两个命令直接使用 <a href="profiles/stack.txt">profiles/stack.txt</a> 和 <a href="profiles/csa.txt">profiles/csa.txt</a>。随工具提供的默认配置为当前 GP TASKING 四核工程规则，更换工程时根据实际链接符号、区域边界和启动填充值编辑对应文件。每个区域单独配置一行，可增减区域以匹配实际核数。</p>
+<pre>region|low|high|fill32|stride|offset|reserve|direction|alias</pre>
+<table><thead><tr><th>字段</th><th>含义</th><th>Stack 默认示例</th><th>CSA 默认示例</th></tr></thead><tbody>
+<tr><td>region</td><td>区域名称</td><td>CPU0_USTACK</td><td>CPU0_CSA</td></tr>
+<tr><td>low</td><td>低地址，包含</td><td><code>_lc_gb_ustack0</code></td><td><code>_lc_ub_csa_tc0</code></td></tr>
+<tr><td>high</td><td>高地址，不包含</td><td><code>_lc_ue_ustack_tc0</code></td><td><code>_lc_ue_csa_tc0</code></td></tr>
+<tr><td>fill32</td><td>32 位初始化标记</td><td><code>0x5A5A5A5A</code></td><td><code>0xA5A5A5A5</code></td></tr>
+<tr><td>stride</td><td>相邻标记间距（字节）</td><td>16.</td><td>64.</td></tr>
+<tr><td>offset</td><td>标记字相对每个间隔低地址的偏移（字节）</td><td>12.</td><td>60.</td></tr>
+<tr><td>reserve</td><td>从增长起点开始预留的未填充字节数</td><td>128.</td><td>0.</td></tr>
+<tr><td>direction</td><td>增长方向，down 高到低 / up 低到高</td><td>down</td><td>down</td></tr>
+<tr><td>alias</td><td>本地 DSPR 地址转换所需的所属核全局段基址</td><td><code>0x70000000</code></td><td><code>0x70000000</code></td></tr>
+</tbody></table>
+<p>配置文件每列用 <code>|</code> 分隔，数字使用带点十进制或带 <code>0x</code> 十六进制。边界可以直接使用绝对地址；使用全局地址时 alias 可填 <code>0x0</code>。本地 DSPR D 段必须指定所属核的全局段基址。CSA 标记必须避开首个链接 Word，采用与初始化一致的非零对齐偏移。</p>
+</section>
+<section>
+<h2>三、结果判读</h2>
+<table><thead><tr><th>列</th><th>含义</th></tr></thead><tbody>
+<tr><td>TOTAL</td><td>区域总容量，Stack 用字节，CSA 用块</td></tr>
+<tr><td>USED</td><td>Stack 为最深已覆盖标记对应水位（含 reserve），CSA 为已覆盖标记的块数</td></tr>
+<tr><td>REMAIN / UNTOUCHED</td><td>Stack 水位以下尚剩余的空间，CSA 仍保留标记的块数</td></tr>
+<tr><td>USE%</td><td>USED 占 TOTAL 的比例</td></tr>
+<tr><td>GAPS</td><td>最深覆盖位置之前仍匹配初始化标记的数量</td></tr>
+<tr><td>STATUS</td><td>OK 表示已覆盖范围内无残留标记；GAPS 表示存在未覆盖间隔；NO_PATTERN 表示规定区域内没有剩余标记，需核实容量和初始化规则</td></tr>
+</tbody></table>
+<p>脚本会扫描全部配置标记。Stack 水位是按标记间距估算的历史写入深度，SP 移动未写入标记或偶然写回相同标记值会影响结果。CSA 统计的是历史写入情况，当前空闲容量取决于运行时分配和释放。两者均为 CPU 运行过程中顺序采集。</p>
+</section>
+<section>
+<h2>四、TC389QP 实测</h2>
+<p>TRACE32 R.2020.09，四核运行，Core 0 选中。</p>
+<table><thead><tr><th>Core</th><th>USTACK 使用 / 总量</th><th>ISTACK 使用 / 总量</th><th>CSA 已覆盖 / 总量</th></tr></thead><tbody>
+<tr><td>0</td><td>2832 / 16384 B (17.3%)</td><td>128 / 2048 B (6.3%)</td><td>34 / 128 (26.6%)</td></tr>
+<tr><td>1</td><td>5568 / 16384 B (34.0%)</td><td>128 / 2048 B (6.3%)</td><td>31 / 128 (24.2%)</td></tr>
+<tr><td>2</td><td>5232 / 16384 B (31.9%)</td><td>128 / 2048 B (6.3%)</td><td>25 / 128 (19.5%)</td></tr>
+<tr><td>3</td><td>128 / 16384 B (0.8%)</td><td>128 / 2048 B (6.3%)</td><td>17 / 128 (13.3%)</td></tr>
+</tbody></table>
+<p>全核 Stack 扫描耗时约 1.28 秒，CSA 约 0.14 秒。测试结束后四核仍正常运行。原始输出及对照验证见 <a href="results/TC389QP_stack_csa_20261221.txt">实板记录</a>。</p>
+</section>
+</main>
+<script>
+document.querySelectorAll('.codebox button').forEach(button => {
+  button.addEventListener('click', async () => {
+    const command = button.parentElement.querySelector('pre').textContent.trim();
+    try { await navigator.clipboard.writeText(command); }
+    catch {
+      const temp = document.createElement('textarea');
+      temp.value = command;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+    }
+    button.textContent = '已复制';
+    setTimeout(() => button.textContent = '复制', 1200);
+  });
+});
+</script>
+</body></html>

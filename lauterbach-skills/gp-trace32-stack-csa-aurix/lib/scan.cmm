@@ -1,0 +1,195 @@
+; Shared read-only fill-marker scanner for stack.cmm and csa.cmm.
+LOCAL &kind &profile &line &open &row &region &lowText &highText &addressText
+LOCAL &low &high &resolved &alias &pattern &stride &offset &reserve &direction
+LOCAL &size &slots &index &address &sample &changed &deepest &gaps
+LOCAL &used &remaining &percent &status &scanned &start &running &core &stage
+
+ENTRY &kind
+&open=FALSE()
+&region=""
+&address=0x0
+&row=0.
+&stage="initialize"
+ON ERROR JUMPTO fault
+
+IF !SYStem.Up()||(!CPUIS("TC2*")&&!CPUIS("TC3*"))
+(
+  PRINT %ERROR "Connect an AURIX TC2xx/TC3xx target first."
+  GOTO incomplete
+)
+&running=STATE.RUN()
+&core=CORE()
+&start=DATE.UnixTimeUS()
+&scanned=0.
+&profile=OS.PPD()+"/../profiles/&kind.txt"
+&stage="open profile"
+OPEN #101 "&profile" /Read
+&open=TRUE()
+PRINT "AURIX &kind historical fill-marker scan (external memory, read only)"
+IF "&kind"=="stack"
+(
+  PRINT "Units: bytes. Used = deepest overwritten marker, rounded to stride, including reserve."
+  PRINT "REGION          BEGIN       END(excl)   TOTAL    USED    REMAIN     USE%   GAPS  STATUS"
+)
+ELSE
+(
+  PRINT "Units: 64-byte CSA blocks. Used = overwritten markers since initialization."
+  PRINT "REGION          BEGIN       END(excl)   TOTAL    USED    UNTOUCHED   USE%   GAPS  STATUS"
+)
+
+READ #101 %LINE &line
+WHILE !EOF()
+(
+  &row=&row+1.
+  &line=STRing.TRIM("&line")
+  IF ("&line"!="")&&(STRing.MID("&line",0.,1.)!=";")
+    GOSUB scanRegion
+  READ #101 %LINE &line
+)
+CLOSE #101
+&open=FALSE()
+GOSUB checkState
+IF &scanned==0.
+(
+  PRINT %ERROR "Profile contains no regions."
+  GOTO incomplete
+)
+PRINTF "Complete: %u regions, %.1f ms." &scanned ((DATE.UnixTimeUS()-&start)/1000.0)
+ENDDO
+
+scanRegion:
+(
+  &stage="parse profile"
+  &region=STRing.SPLIT("&line","|",0.)
+  &lowText=STRing.SPLIT("&line","|",1.)
+  &highText=STRing.SPLIT("&line","|",2.)
+  &pattern=STRing.SPLIT("&line","|",3.)
+  &stride=STRing.SPLIT("&line","|",4.)
+  &offset=STRing.SPLIT("&line","|",5.)
+  &reserve=STRing.SPLIT("&line","|",6.)
+  &direction=STRing.SPLIT("&line","|",7.)
+  &alias=STRing.SPLIT("&line","|",8.)
+  IF ("&region"=="")||("&lowText"=="")||("&highText"=="")||("&pattern"=="")||("&stride"=="")||("&offset"=="")||("&reserve"=="")||("&alias"=="")
+    GOTO invalid
+  IF ("&direction"!="down")&&("&direction"!="up")
+    GOTO invalid
+  IF (&stride<4.)||((&stride%4.)!=0.)||(&offset<0.)||((&offset%4.)!=0.)||((&offset+4.)>&stride)||(&reserve<0.)||((&reserve%&stride)!=0.)
+    GOTO invalid
+  IF ("&kind"=="csa")&&((&stride!=64.)||(&offset==0.)||(&reserve!=0.))
+    GOTO invalid
+
+  &stage="resolve region bounds"
+  &addressText="&lowText"
+  GOSUB resolveAddress
+  &low=&resolved
+  &addressText="&highText"
+  GOSUB resolveAddress
+  &high=&resolved
+
+  ; A local DSPR address (D: segment) needs the owning core's global alias.
+  ; Global addresses already present in ELF symbols are used as-is.
+  IF (&low&0xF0000000)==0xD0000000
+  (
+    IF ((&high&0xF0000000)!=0xD0000000)||(&alias==0.)||((&alias&0x0FFFFFFF)!=0.)
+      GOTO invalid
+    &low=(&low&0x0FFFFFFF)|&alias
+    &high=(&high&0x0FFFFFFF)|&alias
+  )
+  IF (&low==0.)||(&high<=&low)||((&low%4.)!=0.)||((&high%4.)!=0.)
+    GOTO invalid
+  &size=&high-&low
+  IF ((&size%&stride)!=0.)||(&reserve>=&size)
+    GOTO invalid
+  IF ("&kind"=="csa")&&((&low%64.)!=0.)
+    GOTO invalid
+
+  ; Scan the complete configured marker area. A matching word inside the
+  ; written extent must not hide a deeper overwritten word.
+  &slots=(&size-&reserve)/&stride
+  &changed=0.
+  &deepest=0.
+  &index=0.
+  &stage="read marker"
+  GOSUB checkState
+  WHILE &index<&slots
+  (
+    IF "&direction"=="down"
+      &address=&high-&reserve-((&index+1.)*&stride)+&offset
+    ELSE
+      &address=&low+&reserve+(&index*&stride)+&offset
+    &sample=Data.Long(E:&address)
+    IF &sample!=&pattern
+    (
+      &changed=&changed+1.
+      &deepest=&index+1.
+    )
+    &index=&index+1.
+    IF (&index%128.)==0.
+      GOSUB checkState
+  )
+  GOSUB checkState
+
+  &gaps=&deepest-&changed
+  &status="OK"
+  IF &gaps>0.
+    &status="GAPS"
+  IF &changed==&slots
+    &status="NO_PATTERN"
+  IF "&kind"=="stack"
+  (
+    &used=&reserve+(&deepest*&stride)
+    &remaining=&size-&used
+    &percent=(&used*100.0)/&size
+    PRINTF "%-15s 0x%08X  0x%08X  %6u  %6u  %8u  %6.1f  %5u  %s" "&region" &low &high &size &used &remaining &percent &gaps "&status"
+  )
+  ELSE
+  (
+    &remaining=&slots-&changed
+    &percent=(&changed*100.0)/&slots
+    PRINTF "%-15s 0x%08X  0x%08X  %6u  %6u  %8u  %6.1f  %5u  %s" "&region" &low &high &slots &changed &remaining &percent &gaps "&status"
+  )
+  &scanned=&scanned+1.
+  RETURN
+)
+
+resolveAddress:
+(
+  IF STRing.LOWER(STRing.MID("&addressText",0.,2.))=="0x"
+    &resolved=ADDRESS.OFFSET(E:&addressText)
+  ELSE
+  (
+    IF !sYmbol.EXIST(&addressText)
+    (
+      PRINT %ERROR "Missing linker symbol: &addressText"
+      JUMPTO incomplete
+    )
+    &resolved=ADDRESS.OFFSET(sYmbol.BEGIN(&addressText))
+  )
+  RETURN
+)
+
+checkState:
+(
+  IF !SYStem.Up()||(!CPUIS("TC2*")&&!CPUIS("TC3*"))||(STATE.RUN()!=&running)||(CORE()!=&core)
+  (
+    PRINT %ERROR "Target state or selected core changed during scan."
+    JUMPTO incomplete
+  )
+  RETURN
+)
+
+invalid:
+PRINT %ERROR "Invalid &kind profile row &row: &line"
+GOTO incomplete
+
+fault:
+ON ERROR CONTinue
+PRINT %ERROR "Failed at &stage, row &row, &region, address 0x" FORMAT.HEX(8.,&address) ". " ERROR.MESSAGE() " " ERROR.CMDLINE()
+
+incomplete:
+ON ERROR CONTinue
+IF &open
+  CLOSE #101
+PRINT %ERROR "Incomplete scan. Review the profile, symbols and external memory access."
+PRINT %ERROR "[t32mcp: script failed]"
+ENDDO

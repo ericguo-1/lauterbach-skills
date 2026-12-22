@@ -1,0 +1,837 @@
+; TC3xx, TRACE32 R.2020.09. Interval from entry to next entry, in us.
+; DO period.cmm Gp_IoMcuAdc_MainFunction snoop 5.s 10.us
+; snoop overwrites the SNOOPer buffer and configuration on TC38x Core 0.
+; DO period.cmm Gp_Pmic01_MainFunction check
+; DO period.cmm Gp_Pmic01_MainFunction 5.s 10.ms
+; DO period.cmm 0x8010C192 1.s
+; DO period.cmm Gp_Pmic01_MainFunction trace   ; existing program trace
+; DO period.cmm Gp_IoMcuAdc_MainFunction trace 5.s  ; new TC38x Core 0 capture
+; Replaces Onchip FIFO. Reserve TraceEnable and the 8 KB TRAM.
+; Live mode uses Alpha at A and Beta at the executed successor. No Go or Break.
+; Reserve Alpha/Beta and ICNT. Use a baseline, no BMC.Init.
+; The host clock brackets counter reads. It does not timestamp the actual PC.
+
+LOCAL &symbol &arg &nominal &extra &entry &duration &expected &core &single
+LOCAL &saved &stage &armed &mode &origin &elapsed &before &after
+LOCAL &prevBefore &prevAfter &value &base &delta &last &hits &gapHits &gaps
+LOCAL &reads &width &widest &valid &prevLo &prevHi &lo &hi &dt
+LOCAL &pairs &sum &short &long &maxLow &minHigh &minLow &maxHigh
+LOCAL &avg &spread &lower &upper &dev &peak &start
+LOCAL &beta &armedB &len &post &ins &op &dest &direct &icntAddr &raw
+LOCAL &reference &refBefore &refAfter &refOK &refAddr &refName
+LOCAL &snActive &rate &capacity &maxGap &limit &best &smin &smax
+LOCAL &i &active &filter &records &prior &now &first &end &configured
+&snActive=FALSE()
+&filter=FALSE()
+&active=FALSE()
+&configured=FALSE()
+ENTRY &symbol &arg &nominal &extra
+&saved=AREA.SELECTed()
+&armed=FALSE()
+&armedB=FALSE()
+&refOK=FALSE()
+&reference=""
+&stage="setup"
+ON ERROR JUMPTO fault
+IF !AREA.EXIST(PERIOD)
+  AREA.Create PERIOD
+AREA.SELect PERIOD
+AREA.CLEAR PERIOD
+IF !WINdow.EXIST(PERIOD)
+(
+  WinPOS ,,,,,,PERIOD
+  AREA.view PERIOD
+)
+IF ("&symbol"=="")||("&symbol"=="help")
+  GOTO usage
+&stage="arguments"
+&mode=STRing.LOWER("&arg")
+&expected=0.
+IF "&mode"=="snoop"
+(
+  IF "&nominal"==""
+    &nominal="5.s"
+  IF "&extra"==""
+    &extra="10.us"
+  &duration=CONVert.TIMEUSTOINT(&nominal)
+  &rate=CONVert.TIMEUSTOINT(&extra)
+  IF (&duration<1000.)||(&duration>60000000.)||(&rate<1.)||(&rate>=&duration)
+    GOTO usage
+)
+ELSE IF "&extra"!=""
+  GOTO usage
+ELSE IF ("&mode"=="check")||("&mode"=="trace")
+(
+  IF ("&mode"=="check")&&("&nominal"!="")
+    GOTO usage
+)
+ELSE
+(
+  IF "&arg"==""
+    &arg="1.s"
+  &duration=CONVert.TIMEUSTOINT(&arg)
+  IF (&duration<1000.)||(&duration>60000000.)
+    GOTO usage
+  IF "&nominal"!=""
+  (
+    &expected=CONVert.TIMEUSTOINT(&nominal)
+    IF &expected<1.
+      GOTO usage
+  )
+)
+
+&stage="entry"
+IF STRing.ComPare(STRing.LOWER("&symbol"),"0x*")
+  &entry=ADDRESS.OFFSET(P:&symbol)
+ELSE IF STRing.ComPare(STRing.LOWER("&symbol"),"p:0x*")
+  &entry=ADDRESS.OFFSET(&symbol)
+ELSE
+  &entry=ADDRESS.OFFSET(sYmbol.BEGIN(&symbol))
+IF (&entry%2.)!=0.
+(
+  PRINT %ERROR "Use a halfword-aligned instruction address."
+  GOTO done
+)
+&core=CORE()
+&single=CORE.NUMBER()==1.
+PRINT "Entry  &symbol"
+PRINT "PC " P:&entry "    Core " %Decimal &core
+IF "&mode"=="trace"
+(
+  IF "&nominal"!=""
+    GOTO capture
+  GOTO recorded
+)
+IF !SYStem.Up()||!CPUIS("TC3*")
+(
+  PRINT %ERROR "Select a connected TC3xx core and load matching symbols."
+  GOTO done
+)
+&stage="breakpoint check"
+IF Break.Program.EXIST(P:&entry)||Break.Alpha.EXIST(P:&entry)||Break.Beta.EXIST(P:&entry)
+(
+  PRINT %ERROR "Entry already in use. Check Break.List."
+  GOTO done
+)
+; Count exactly one retired instruction per entry. A CALL's successor
+; is its destination, not the return address after the whole callee.
+&stage="resolve Beta"
+&len=ADDRESS.INSTR.LEN(P:&entry)
+IF (&len!=2.)&&(&len!=4.)
+(
+  PRINT %ERROR "Cannot decode the first instruction."
+  GOTO done
+)
+&ins=STRing.LOWER(DISASSEMBLE.ADDRESS(P:&entry))
+&op=STRing.SPLIT("&ins"," ",0.)
+&beta=&entry+&len
+IF STRing.ComPare("&op","call*")||STRing.ComPare("&op","fcall*")||STRing.ComPare("&op","j*")
+(
+  IF ("&op"!="call")&&("&op"!="call16")&&("&op"!="calla")&&("&op"!="fcall")&&("&op"!="fcalla")&&("&op"!="j")&&("&op"!="j16")&&("&op"!="ja")&&("&op"!="jl")&&("&op"!="jla")
+    GOTO unsupported
+  IF !STRing.FIND("&ins","0x")
+    GOTO unsupported
+  &dest=STRing.SCANAndExtract("&ins","0x","")
+  &beta=ADDRESS.OFFSET(P:0x&dest)
+)
+IF STRing.ComPare("&op","*ret*")||STRing.ComPare("&op","loop*")||STRing.ComPare("&op","rf*")||STRing.ComPare("&op","trap*")
+  GOTO unsupported
+IF STRing.FIND("&op","?")||STRing.ComPare("&op","debug*")||("&op"=="syscall")
+  GOTO unsupported
+IF (&entry==&beta)||((&beta%2.)!=0.)||("&op"=="")
+  GOTO unsupported
+PRINT "Alpha " P:&entry "   Beta " P:&beta "   &op"
+IF Break.Program.EXIST(P:&beta)||Break.Alpha.EXIST(P:&beta)||Break.Beta.EXIST(P:&beta)
+(
+  PRINT %ERROR "Successor in use. Check Break.List."
+  GOTO done
+)
+IF "&mode"=="check"
+(
+  PRINT "Check OK. No execution, breakpoint or BMC changes."
+  PRINT "Reserve Alpha/Beta and ICNT. Check Break.List."
+  GOTO done
+)
+IF !STATE.RUN()
+(
+  PRINT %ERROR "Start the target first. No BMC changes."
+  GOTO done
+)
+
+; Independent scheduler activity check on this ZCU build. No task counter
+; value or nominal period is used to synthesize function timestamps.
+IF ("&symbol"=="Gp_Pmic01_MainFunction")&&(&core==0.)
+(
+  &reference="Os_cntTaskCore0Counter_vtst.TaskCntPed10ms_u32"
+  &refName="Core0 10ms"
+)
+IF ("&symbol"=="Gp_Mux_MainFunction")&&(&core==0.)
+(
+  &reference="Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32"
+  &refName="Core0 1ms"
+)
+IF "&mode"=="snoop"
+(
+  IF !CPUIS("TC38*")||(&core!=0.)
+  (
+    PRINT %ERROR "ICNT sampling requires TC38x Core 0."
+    GOTO done
+  )
+  IF (SNOOPer.STATE()==1.)||(SNOOPer.STATE()==3.)
+  (
+    PRINT %ERROR "SNOOPer busy. Save the active recording first."
+    GOTO done
+  )
+)
+&stage="arm ICNT"
+; TC38x CPUx_ICNT (IfxCpu_reg.h). Verify the hardware mapping against
+; TRACE32 before using a single E: read per poll on this family.
+&direct=FALSE()
+BMC.ICNT.EVENT ON
+&configured=TRUE()
+BMC.ICNT.ATOB ON
+IF CPUIS("TC38*")&&(&core>=0.)&&(&core<4.)
+  GOSUB checkDirect
+IF "&mode"=="snoop"
+(
+  IF !&direct
+  (
+    PRINT %ERROR "Cannot verify CPU0_ICNT for run-time access."
+    GOTO done
+  )
+  &stage="configure SNOOPer"
+  &capacity=(&duration/&rate)+65536.
+  IF &capacity>2000000.
+    &capacity=2000000.
+  SNOOPer.RESet
+  SNOOPer.AutoArm OFF
+  SNOOPer.Mode Memory
+  SNOOPer.SIZE &capacity
+  SNOOPer.Mode Fifo
+  SNOOPer.Mode Changes OFF
+  SNOOPer.Mode JITTER OFF
+  SNOOPer.SELect %Long E:&icntAddr
+  SNOOPer.Mode StopAndGo OFF
+  SNOOPer.Rate &extra
+  SNOOPer.Init
+  PRINT "SNOOPer ICNT " E:&icntAddr "   requested &nominal at &extra"
+  &stage="arm ICNT"
+)
+ELSE IF &direct
+  PRINT "Live estimate: one instruction per entry, ICNT " E:&icntAddr
+ELSE
+  PRINT "Live estimate: one instruction per entry, BMC ICNT"
+Break.Set P:&beta /Program /Onchip /Beta
+&armedB=TRUE()
+Break.Set P:&entry /Program /Onchip /Alpha
+&armed=TRUE()
+IF !Break.Alpha.EXIST(P:&entry)||!Break.Beta.EXIST(P:&beta)
+(
+  PRINT %ERROR "Alpha/Beta not active. Check Break.List."
+  GOTO done
+)
+IF "&mode"=="snoop"
+  GOTO sampleCounter
+IF "&reference"!=""
+  GOSUB referenceStart
+&stage="read ICNT"
+&reads=0.
+&pairs=0.
+&sum=0.0
+&gaps=0.
+&gapHits=0.
+&widest=0.
+&valid=FALSE()
+&peak=0.0
+&origin=DATE.UnixTimeUS()
+&prevBefore=0.
+IF &direct
+  &base=Data.Long(E:&icntAddr)&0x7FFFFFFF
+ELSE IF &single
+  &base=BMC.COUNTER.BYNAME("ICNT")
+ELSE
+  &base=BMC.COUNTER.BYNAME.CORE("ICNT",&core)
+&prevAfter=DATE.UnixTimeUS()-&origin
+&start=&prevAfter
+&last=&base
+&elapsed=0.
+WHILE &elapsed<&duration
+(
+  ; No WAIT here. A slower poll widens the uncertainty of each edge.
+  &before=DATE.UnixTimeUS()-&origin
+  IF &direct
+    &value=Data.Long(E:&icntAddr)&0x7FFFFFFF
+  ELSE IF &single
+    &value=BMC.COUNTER.BYNAME("ICNT")
+  ELSE
+    &value=BMC.COUNTER.BYNAME.CORE("ICNT",&core)
+  &after=DATE.UnixTimeUS()-&origin
+  IF (&before<&prevAfter)||(&after<&before)||(&value<&last)
+  (
+    PRINT %ERROR "Clock or counter moved backwards. Discard capture."
+    JUMPTO done
+  )
+  IF &value!=&last
+  (
+    &delta=&value-&last
+    IF &delta==1.
+      GOSUB edge
+    ELSE
+    (
+      ; A delta of k gives k hits, not k measured timestamps.
+      &gapHits=&gapHits+&delta
+      &gaps=&gaps+1.
+      &valid=FALSE()
+    )
+  )
+  &last=&value
+  &prevBefore=&before
+  &prevAfter=&after
+  &reads=&reads+1.
+  &elapsed=&after-&start
+  IF (&reads%64.)==0.
+  (
+    IF !STATE.RUN()||(CORE()!=&core)
+    (
+      PRINT %ERROR "Unexpected halt or core switch. Discard capture."
+      JUMPTO done
+    )
+  )
+)
+&stage="finish capture"
+IF &refOK
+  GOSUB referenceEnd
+Break.Delete P:&entry /Alpha
+&armed=FALSE()
+Break.Delete P:&beta /Beta
+&armedB=FALSE()
+IF &single
+  &post=BMC.COUNTER.BYNAME("ICNT")
+ELSE
+  &post=BMC.COUNTER.BYNAME.CORE("ICNT",&core)
+PRINTF "ICNT start=%u last=%u off=%u" &base &last &post
+IF !STATE.RUN()||(CORE()!=&core)
+(
+  PRINT %ERROR "Unexpected stop or core change during final readout."
+  GOTO done
+)
+&hits=&last-&base
+IF &refOK
+(
+  IF &refAfter>=&refBefore
+  (
+    &delta=&refAfter-&refBefore
+    PRINTF "&refName task delta=%u (diagnostic only)" &delta
+    IF (&hits>(&delta+2.))||(&delta>(&hits+2.))
+      PRINT "Task count differs. Check other callers or extra ICNT events."
+  )
+  ELSE
+    PRINT "Task counter reset or wrapped."
+)
+GOSUB report
+GOTO done
+
+checkDirect:
+(
+  ON ERROR GOTO noDirect
+  &icntAddr=0xF881FC08+(&core*0x20000)
+  &raw=Data.Long(E:&icntAddr)&0x7FFFFFFF
+  IF &single
+    &direct=(&raw==BMC.COUNTER.BYNAME("ICNT"))
+  ELSE
+    &direct=(&raw==BMC.COUNTER.BYNAME.CORE("ICNT",&core))
+  RETURN
+noDirect:
+  &direct=FALSE()
+  RETURN
+)
+
+referenceStart:
+(
+  ON ERROR GOTO refStartFailed
+  &refAddr=ADDRESS.OFFSET(Var.ADDRESS(&reference))
+  &refBefore=Data.Long(E:&refAddr)
+  &refOK=TRUE()
+  RETURN
+refStartFailed:
+  PRINT "Task reference unavailable. Continuing with BMC."
+  RETURN
+)
+
+referenceEnd:
+(
+  ON ERROR GOTO refEndFailed
+  &refAfter=Data.Long(E:&refAddr)
+  RETURN
+refEndFailed:
+  &refOK=FALSE()
+  PRINT "Task reference read failed."
+  RETURN
+)
+
+edge:
+(
+  ; One new hit lies between the start of the previous read and the end
+  ; of this read. The midpoint is an estimate, not the time of the read.
+  &width=&after-&prevBefore
+  IF &width>&widest
+    &widest=&width
+  IF &valid
+  (
+    &lo=&prevBefore-&prevHi
+    IF &lo<0.
+      &lo=0.
+    &hi=&after-&prevLo
+    &dt=((&prevBefore-&prevLo)+(&after-&prevHi))*0.5
+    IF &dt<=0.0
+    (
+      PRINT %ERROR "Insufficient timestamp resolution. Use program trace."
+      JUMPTO done
+    )
+    IF &pairs==0.
+    (
+      &short=&dt
+      &long=&dt
+      &minLow=&lo
+      &maxLow=&lo
+      &minHigh=&hi
+      &maxHigh=&hi
+    )
+    IF &dt<&short
+      &short=&dt
+    IF &dt>&long
+      &long=&dt
+    IF &lo<&minLow
+      &minLow=&lo
+    IF &lo>&maxLow
+      &maxLow=&lo
+    IF &hi<&minHigh
+      &minHigh=&hi
+    IF &hi>&maxHigh
+      &maxHigh=&hi
+    IF &expected>0.
+    (
+      &dev=&dt-&expected
+      IF &dev<0.0
+        &dev=0.0-(&dev)
+      IF &dev>&peak
+        &peak=&dev
+    )
+    &sum=&sum+&dt
+    &pairs=&pairs+1.
+  )
+  &prevLo=&prevBefore
+  &prevHi=&after
+  &valid=TRUE()
+  RETURN
+)
+
+report:
+(
+  PRINTF "Window %.6f s   Live hits %u   Polls %u" (&elapsed/1000000.0) &hits &reads
+  PRINTF "Valid periods %u   Gaps %u   Hits in gaps %u" &pairs &gaps &gapHits
+  PRINTF "Mean poll gap      %12.1f us" (&elapsed*1.0/&reads)
+  IF (&expected>0.)&&(&elapsed>=(&expected*&reads))
+    PRINT "Polls slower than nominal rate. Prefer recorded trace."
+  IF &hits==0.
+  (
+    PRINT %ERROR "No ICNT change. Check entry, successor, core and BMC.state."
+    RETURN
+  )
+  IF &post<&last
+  (
+    PRINT %ERROR "Final count decreased. Check BMC.state. Discard capture."
+    RETURN
+  )
+  PRINTF "Window rate        %12.3f Hz" (&hits*1000000.0/&elapsed)
+  PRINTF "Window / hits      %12.1f us" (&elapsed*1.0/&hits)
+  IF &gaps>0.
+    PRINT "PARTIAL: skipped bursts and all intervals touching them."
+  IF &pairs==0.
+  (
+    PRINT %ERROR "No consecutive resolved entries. No jitter result."
+    RETURN
+  )
+  &avg=&sum/&pairs
+  PRINTF "Mean period        %12.1f us" &avg
+  PRINTF "Min period         %12.1f us" &short
+  PRINTF "Max period         %12.1f us" &long
+  PRINTF "Max hit bracket    %12u us" &widest
+  IF &expected>0.
+  (
+    PRINTF "Nominal period     %12u us" &expected
+    PRINTF "Max abs deviation  %12.1f us" &peak
+  )
+  IF &pairs<2.
+  (
+    PRINT "Need at least two valid periods for peak-to-peak jitter."
+    RETURN
+  )
+  &spread=&long-&short
+  &lower=&maxLow-&minHigh
+  IF &lower<0.
+    &lower=0.
+  &upper=&maxHigh-&minLow
+  PRINTF "Jitter p-p (est.)  %12.1f us" &spread
+  PRINTF "Polling bounds     %u .. %u us" &lower &upper
+  IF &lower==0.
+    PRINT "Polling can explain the spread. Use trace for finer timing."
+  RETURN
+)
+
+sampleCounter:
+; Collect every sample, including unchanged values. Sampling the one
+; memory-mapped register avoids interleaved records from the other cores.
+&stage="capture SNOOPer"
+&snActive=TRUE()
+SNOOPer.Arm
+WAIT !STATE.RUN() &nominal
+SNOOPer.OFF
+&snActive=FALSE()
+Break.Delete P:&entry /Alpha
+&armed=FALSE()
+Break.Delete P:&beta /Beta
+&armedB=FALSE()
+IF !STATE.RUN()||(CORE()!=&core)
+(
+  PRINT %ERROR "Halt or core switch. Discard capture."
+  GOTO done
+)
+&stage="analyze SNOOPer"
+&records=SNOOPer.RECORDS()
+IF &records<2.
+(
+  PRINT %ERROR "No SNOOPer samples. Check run-time memory access."
+  GOTO done
+)
+; TRACE32 can number the last record either -1 or 0. Use the actual range.
+&first=SNOOPer.FIRST()
+&end=&first+&records
+&i=&first
+IF SNOOPer.RECORD.OFFSET(&i)!=&icntAddr
+(
+  PRINT %ERROR "Unexpected sample address."
+  GOTO done
+)
+&origin=SNOOPer.RECORD.TIME(&i)
+&base=SNOOPer.RECORD.DATA(&i)&0x7FFFFFFF
+&last=&base
+&elapsed=0.
+&valid=FALSE()
+&pairs=0.
+&gaps=0.
+&gapHits=0.
+&sum=0.0
+&short=0.0
+&long=0.0
+&smin=0.0
+&smax=0.0
+&best=0.
+&maxGap=0.
+&limit=&duration*1000.
+&i=&i+1.
+; Use the first requested window of retained data, excluding stop latency.
+WHILE &i<&end
+(
+  &now=CONVert.TIMENSTOINT(SNOOPer.RECORD.TIME(&i)-&origin)
+  IF &now>&limit
+    JUMPTO sampleSummary
+  &value=SNOOPer.RECORD.DATA(&i)&0x7FFFFFFF
+  IF (SNOOPer.RECORD.OFFSET(&i)!=&icntAddr)||(&now<=&elapsed)||(&value<&last)
+  (
+    PRINT %ERROR "Non-monotonic timestamp or ICNT reset/wrap. Discard capture."
+    JUMPTO done
+  )
+  &width=&now-&elapsed
+  IF &width>&maxGap
+    &maxGap=&width
+  IF &value!=&last
+  (
+    IF (&value-&last)==1.
+    (
+      IF &valid
+      (
+        &dt=((&now-&prevHi)+(&elapsed-&prevLo))*0.5
+        IF (&pairs==0.)||(&dt<&short)
+          &short=&dt
+        IF (&pairs==0.)||(&dt>&long)
+          &long=&dt
+        &sum=&sum+&dt
+        &pairs=&pairs+1.
+        ; Quality subset uses spacing only, never the estimated period.
+        IF (&width+(&prevHi-&prevLo))<=100000.
+        (
+          IF (&best==0.)||(&dt<&smin)
+            &smin=&dt
+          IF (&best==0.)||(&dt>&smax)
+            &smax=&dt
+          &best=&best+1.
+        )
+      )
+      &prevHi=&now
+      &prevLo=&elapsed
+      &valid=TRUE()
+    )
+    ELSE
+    (
+      &valid=FALSE()
+      &gaps=&gaps+1.
+      &gapHits=&gapHits+(&value-&last)
+    )
+    &last=&value
+  )
+  &elapsed=&now
+  &i=&i+1.
+)
+sampleSummary:
+&reads=&i-(&first)
+&hits=&last-&base
+IF (&reads<2.)||(&elapsed<=0.)
+(
+  PRINT %ERROR "No sample pair inside the requested window."
+  GOTO done
+)
+PRINTF "Window %.6f s   Samples %u   Hits %u" (&elapsed/1000000000.0) &reads &hits
+PRINTF "Sampling mean %.3f us   max %.3f us" (&elapsed/1000.0/(&reads-1.)) (&maxGap/1000.0)
+IF (&records>=SNOOPer.SIZE())||((&elapsed+&maxGap)<&limit)
+  PRINT "PARTIAL: check FIFO capacity and actual span."
+PRINTF "Valid periods %u   Gaps %u   Hits in gaps %u" &pairs &gaps &gapHits
+IF &gaps>0.
+  PRINT "PARTIAL: skipped bursts and all intervals touching them."
+IF &pairs==0.
+(
+  PRINT %ERROR "No resolved consecutive entries. Check ICNT and sampling."
+  GOTO done
+)
+PRINTF "Mean period        %.3f us" (&sum/&pairs/1000.0)
+PRINTF "Min / max (est.)   %.3f / %.3f us" (&short/1000.0) (&long/1000.0)
+IF &pairs>=2.
+  PRINTF "Observed p-p       %.3f us" ((&long-&short)/1000.0)
+IF &best>=2.
+  PRINTF "Gap sum <=100 us   %u pairs, p-p %.3f us" &best ((&smax-&smin)/1000.0)
+PRINT "Sampling estimates only. Neither p-p establishes true jitter."
+GOTO done
+
+capture:
+&stage="trace prerequisites"
+IF !CPUIS("TC38*")||!SYStem.Up()||!STATE.RUN()||(&core!=0.)
+(
+  PRINT %ERROR "Capture requires a running TC38x with Core 0 selected."
+  GOTO done
+)
+&duration=CONVert.TIMEUSTOINT(&nominal)
+IF (&duration<1000.)||(&duration>60000000.)
+  GOTO usage
+IF (Trace.METHOD()!="NONE")&&(!Trace.METHOD.Onchip())
+(
+  IF (Trace.STATE()!=0.)&&(Trace.STATE()!=4.)
+  (
+    PRINT %ERROR "Another trace is active. Check Trace.state."
+    GOTO done
+  )
+)
+IF (Onchip.STATE()!=0.)&&(Onchip.STATE()!=4.)
+(
+  PRINT %ERROR "Onchip trace busy. Check Onchip.state."
+  GOTO done
+)
+IF (MCDS.STATE()!=1.)||(Onchip.SIZE()!=8192.)
+(
+  PRINT %ERROR "Check MCDS.state and TC38x 8K trace buffer."
+  GOTO done
+)
+IF Break.Program.EXIST(P:&entry)||Break.Alpha.EXIST(P:&entry)||Break.Beta.EXIST(P:&entry)
+(
+  PRINT %ERROR "Entry already in use. Check Break.List."
+  GOTO done
+)
+&stage="configure Onchip and miniMCDS"
+Trace.METHOD Onchip
+Trace.AutoArm OFF
+Trace.Mode Fifo
+MCDS.SOURCE.Set CpuMux0.Core TriCore0
+MCDS.TimeStamp ON
+CLOCK.ON
+MCDS.SOURCE.Set CpuMux0.Program ON
+&stage="install trace filter"
+Break.Set P:&entry /Program /Onchip /TraceEnable
+&filter=TRUE()
+PRINT "miniMCDS Core 0   FIFO " %Decimal Onchip.SIZE() " bytes   requested &nominal"
+&stage="capture hardware trace"
+Trace.Init
+&active=TRUE()
+Trace.Arm
+WAIT !STATE.RUN() &nominal
+Trace.OFF
+&active=FALSE()
+Break.Delete P:&entry /TraceEnable
+&filter=FALSE()
+IF !STATE.RUN()||(CORE()!=&core)
+(
+  PRINT %ERROR "Halt or core switch during trace. Discard capture."
+  GOTO done
+)
+GOSUB traceStats
+IF &pairs>0.
+(
+  &stage="interval histogram"
+  Trace.STATistic.AddressDIStance P:&entry /CORE 0.
+)
+GOTO done
+
+traceStats:
+(
+  &stage="decode entry timestamps"
+  GOSUB traceRecordCount
+  PRINT "Decoded records " %Decimal &records
+  IF &records<2.
+  (
+    PRINT %ERROR "No usable program trace records. Check MCDS license or demo."
+    RETURN
+  )
+  &i=Trace.FIRST()
+  &end=&i+&records
+  &hits=0.
+  &pairs=0.
+  &sum=0.0
+  WHILE &i<&end
+  (
+    IF Trace.RECORD.OFFSET(&i)==&entry
+    (
+      &now=Trace.RECORD.TIME(&i)
+      IF &hits>0.
+      (
+        &dt=CONVert.TIMENSTOINT(&now-(&prior))
+        IF &dt<=0.
+        (
+          PRINT %ERROR "Non-increasing entry timestamps. Check CLOCK and trace."
+          JUMPTO done
+        )
+        IF &pairs==0.
+        (
+          &short=&dt
+          &long=&dt
+        )
+        IF &dt<&short
+          &short=&dt
+        IF &dt>&long
+          &long=&dt
+        &sum=&sum+&dt
+        &pairs=&pairs+1.
+      )
+      &prior=&now
+      &hits=&hits+1.
+    )
+    &i=&i+1.
+  )
+  PRINTF "Entries %u   Periods %u" &hits &pairs
+  IF &pairs==0.
+  (
+    PRINT %ERROR "Need two or more decoded entries. Check LICENSE.List, trace filter and clock."
+    RETURN
+  )
+  PRINTF "Retained span    %.6f s" (&sum/1000000000.0)
+  PRINTF "Mean period      %.3f us" (&sum/&pairs/1000.0)
+  PRINTF "Min period       %.3f us" (&short/1000.0)
+  PRINTF "Max period       %.3f us" (&long/1000.0)
+  IF &pairs>=2.
+    PRINTF "Jitter p-p       %.3f us" ((&long-&short)/1000.0)
+  IF (&sum+2.0*&long)<(&duration*1000.0)
+    PRINT "PARTIAL: FIFO contains only part of the requested time."
+  RETURN
+)
+
+traceRecordCount:
+(
+  ; R.2020.09 can report the MCDS demo warning on the first decode request.
+  ; Retry that request once. Only report statistics from usable records.
+  &records=0.
+  ERROR.RESet
+  ON ERROR CONTinue
+  &records=Trace.RECORDS()
+  IF ERROR.OCCURRED()
+  (
+    PRINT "Trace decoder warning. Retrying once; check LICENSE.List."
+    ERROR.RESet
+    ON ERROR JUMPTO fault
+    WAIT 100.ms
+    &records=Trace.RECORDS()
+  )
+  ON ERROR JUMPTO fault
+  RETURN
+)
+
+recorded:
+&stage="recorded trace"
+IF (Trace.METHOD()=="NONE")||Trace.METHOD.SNOOPer()
+(
+  PRINT %ERROR "Select a recorded program trace with timestamps first."
+  GOTO done
+)
+IF (Trace.STATE()!=0.)&&(Trace.STATE()!=4.)
+(
+  PRINT %ERROR "Trace is active or unavailable. Check Trace.state."
+  GOTO done
+)
+GOSUB traceRecordCount
+IF &records<2.
+(
+  PRINT %ERROR "No usable program trace records. Capture or load a trace first."
+  GOTO done
+)
+PRINT "Recorded trace: intervals between successive entry hits."
+IF &single
+(
+  Trace.STATistic.AddressDIStance P:&entry
+)
+ELSE
+(
+  Trace.STATistic.AddressDIStance P:&entry /CORE &core
+)
+GOTO done
+
+unsupported:
+PRINT %ERROR "No single known successor for &ins"
+PRINT "Use a straight-line PC executed once per call, or trace."
+GOTO done
+
+usage:
+PRINT "DO period.cmm <function or 0xPC> [duration [nominal]]"
+PRINT "DO period.cmm Gp_Pmic01_MainFunction 5.s 10.ms"
+PRINT "DO period.cmm Gp_Pmic01_MainFunction check"
+PRINT "DO period.cmm Gp_Pmic01_MainFunction trace"
+PRINT "DO period.cmm Gp_IoMcuAdc_MainFunction trace 5.s"
+PRINT "DO period.cmm Gp_IoMcuAdc_MainFunction snoop 5.s 10.us"
+PRINT "Live duration 1.ms to 60.s, default 1.s."
+GOTO done
+
+fault:
+ON ERROR CONTinue
+PRINT %ERROR ERROR.MESSAGE() "  " ERROR.CMDLINE()
+PRINT %ERROR "Failed at &stage."
+IF "&mode"=="trace"
+  PRINT "Check LICENSE.List for TriCore-MCDS or usable demo, trace resources and CLOCK. No timing result."
+done:
+ON ERROR CONTinue
+IF &snActive
+  SNOOPer.OFF
+IF &active
+  Trace.OFF
+IF &filter
+  Break.Delete P:&entry /TraceEnable
+IF &armed
+(
+  Break.Delete P:&entry /Alpha
+  IF Break.Alpha.EXIST(P:&entry)
+    PRINT %ERROR "Alpha still present. Check Break.List."
+)
+IF &armedB
+(
+  Break.Delete P:&beta /Beta
+  IF Break.Beta.EXIST(P:&beta)
+    PRINT %ERROR "Beta still present. Check Break.List."
+)
+IF &configured
+  BMC.ICNT.ATOB OFF
+AREA.SELect &saved
+ENDDO

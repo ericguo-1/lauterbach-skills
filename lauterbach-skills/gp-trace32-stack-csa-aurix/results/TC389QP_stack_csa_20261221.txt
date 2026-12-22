@@ -1,0 +1,130 @@
+TC389QP / TRACE32 R.2020.09 / 2026-12-21
+Port 20000, Core 0 selected; cores 0..3 running before and after all read-only checks.
+Profile: GP TASKING symbols, stack fill 0x5A5A5A5A stride 16 offset 12 reserve 128, CSA fill 0xA5A5A5A5 stride 64 offset 60.
+
+Final DO stack.cmm:
+AURIX stack historical fill-marker scan (external memory, read only)
+Units: bytes. Used = deepest overwritten marker, rounded to stride, including reserve.
+REGION          BEGIN       END(excl)   TOTAL    USED    REMAIN     USE%   GAPS  STATUS
+CPU0_USTACK     0x70036000  0x7003A000   16384    2832     13552    17.3    111  GAPS
+CPU0_ISTACK     0x70035800  0x70036000    2048     128      1920     6.3      0  OK
+CPU1_USTACK     0x60036000  0x6003A000   16384    5568     10816    34.0      0  OK
+CPU1_ISTACK     0x60035800  0x60036000    2048     128      1920     6.3      0  OK
+CPU2_USTACK     0x50012000  0x50016000   16384    5232     11152    31.9      0  OK
+CPU2_ISTACK     0x50011800  0x50012000    2048     128      1920     6.3      0  OK
+CPU3_USTACK     0x40012000  0x40016000   16384     128     16256     0.8      0  OK
+CPU3_ISTACK     0x40011800  0x40012000    2048     128      1920     6.3      0  OK
+Complete: 8 regions, 1279.5 ms.
+
+Final DO csa.cmm:
+AURIX csa historical fill-marker scan (external memory, read only)
+Units: 64-byte CSA blocks. Used = overwritten markers since initialization.
+REGION          BEGIN       END(excl)   TOTAL    USED    UNTOUCHED   USE%   GAPS  STATUS
+CPU0_CSA        0x7003A000  0x7003C000     128      34        94    26.6      0  OK
+CPU1_CSA        0x6003A000  0x6003C000     128      31        97    24.2      0  OK
+CPU2_CSA        0x50016000  0x50018000     128      25       103    19.5      0  OK
+CPU3_CSA        0x40016000  0x40018000     128      17       111    13.3      0  OK
+Complete: 4 regions, 142.7 ms.
+
+Readback of existing application monitor variables (external memory):
+SW stack 0 total 16384 used 2880 alive 116074
+SW stack 1 total 2048 used 128 alive 116074
+SW stack 2 total 16384 used 5568 alive 116074
+SW stack 3 total 2048 used 128 alive 116074
+SW stack 4 total 16384 used 5232 alive 116074
+SW stack 5 total 2048 used 128 alive 116074
+SW stack 6 total 16384 used 128 alive 116074
+SW stack 7 total 2048 used 128 alive 116074
+SW CSA 0 total 128 used 34 alive 116074
+SW CSA 1 total 128 used 31 alive 116074
+SW CSA 2 total 128 used 25 alive 116074
+SW CSA 3 total 128 used 17 alive 116074
+
+Core 0 USTACK boundary check:
+SW Core0 StackTestAddr 0x700394EC
+SW Core0 StackMask 0x5A5A5A5A
+Depth 2768  addr 0x7003953C data 0x6001519D
+Depth 2784  addr 0x7003952C data 0x6002BABC
+Depth 2800  addr 0x7003951C data 0x6002BB3E
+Depth 2816  addr 0x7003950C data 0x6002BB3D
+Depth 2832  addr 0x700394FC data 0x800DAEEA
+Depth 2848  addr 0x700394EC data 0x5A5A5A5A
+Depth 2864  addr 0x700394DC data 0x5A5A5A5A
+Depth 2880  addr 0x700394CC data 0x5A5A5A5A
+Depth 2896  addr 0x700394BC data 0x5A5A5A5A
+Depth 2912  addr 0x700394AC data 0x5A5A5A5A
+Depth 2928  addr 0x7003949C data 0x5A5A5A5A
+Depth 2944  addr 0x7003948C data 0x5A5A5A5A
+Depth 2960  addr 0x7003947C data 0x5A5A5A5A
+Depth 2976  addr 0x7003946C data 0x5A5A5A5A
+Depth 2992  addr 0x7003945C data 0x5A5A5A5A
+Depth 3008  addr 0x7003944C data 0x5A5A5A5A
+
+Core 0 software pointer 0x700394EC is the first unmodified marker after 2832 B; deepest overwritten marker is 0x700394FC. Software cumulative used count 2880 B differs by 48 B. Pointer and direct scan agree. All other stack watermark and CSA used counts match software monitor variables.
+
+Profile checks (temporary read-only profile, removed after testing):
+AURIX stack historical fill-marker scan (external memory, read only)
+Units: bytes. Used = deepest overwritten marker, rounded to stride, including reserve.
+REGION          BEGIN       END(excl)   TOTAL    USED    REMAIN     USE%   GAPS  STATUS
+DOWN            0x700394E0  0x70039540      96      80        16    83.3      0  OK
+UP              0x700394E0  0x70039540      96      96         0   100.0      1  GAPS
+LOCAL_ALIAS     0x700394E0  0x70039540      96      80        16    83.3      0  OK
+Complete: 3 regions, 15.2 ms.
+
+Missing linker symbol error (expected failure):
+AURIX stack historical fill-marker scan (external memory, read only)
+Units: bytes. Used = deepest overwritten marker, rounded to stride, including reserve.
+REGION          BEGIN       END(excl)   TOTAL    USED    REMAIN     USE%   GAPS  STATUS
+Missing linker symbol: _gp_qa_nonexistent_linker_symbol_
+Incomplete scan. Review the profile, symbols and external memory access.
+[t32mcp: script failed]
+
+Offline tree-sitter-t32 syntax check: stack.cmm, csa.cmm, scan.cmm: no syntax errors.
+R.2020.09 rejects EDIT.FORMAT /Beautify (unknown command). Kept manual formatting.
+
+Final target status:
+{
+  "instances": [
+    {
+      "cores": [
+        {
+          "core": 0,
+          "cpu": "TC389QP",
+          "cpu_family": "TRICORE",
+          "running": true,
+          "selected": true,
+          "state": "running"
+        },
+        {
+          "core": 1,
+          "cpu": "TC389QP",
+          "cpu_family": "TRICORE",
+          "running": true,
+          "selected": false,
+          "state": "running"
+        },
+        {
+          "core": 2,
+          "cpu": "TC389QP",
+          "cpu_family": "TRICORE",
+          "running": true,
+          "selected": false,
+          "state": "running"
+        },
+        {
+          "core": 3,
+          "cpu": "TC389QP",
+          "cpu_family": "TRICORE",
+          "running": true,
+          "selected": false,
+          "state": "running"
+        }
+      ],
+      "port": 20000,
+      "practice": {
+        "state": "idle"
+      },
+      "state": "connected"
+    }
+  ]
+}

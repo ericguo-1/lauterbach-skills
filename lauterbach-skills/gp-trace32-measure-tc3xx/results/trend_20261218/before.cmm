@@ -1,0 +1,20 @@
+// T32_1000001 Fri Dec 18 16:26:55 2026
+
+B::
+
+SNOOPer.RESet
+SNOOPer.AutoArm  OFF
+SNOOPer.AutoInit OFF
+SNOOPer.SelfArm  OFF
+SNOOPer.SIZE 150256.
+SNOOPer.Rate 10000.
+SNOOPer.Mode Fifo
+SNOOPer.Mode AddressTrace OFF
+SNOOPer.Mode Changes OFF
+SNOOPer.Mode SLAVE ON
+SNOOPer.Mode StopAndGo OFF
+SNOOPer.Mode JITTER OFF
+SNOOPer.SELect Var.RANGE(Gp_TaskTimeMon_rtMonDataCore0_vatst[1].TimeData_ptst.TaskRunTimeUs_f32) Var.RANGE(Gp_TaskTimeMon_rtMonDataCore0_vatst[2].TimeData_ptst.TaskRunTimeUs_f32) Var.RANGE(Gp_TaskTimeMon_rtMonDataCore0_vatst[3].TimeData_ptst.TaskRunTimeUs_f32)
+SNOOPer.TOut Trace
+
+ENDDO

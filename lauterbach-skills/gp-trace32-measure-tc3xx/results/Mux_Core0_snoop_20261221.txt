@@ -1,0 +1,281 @@
+TC389QP Core 0   2026-12-21   TRACE32 PowerView   BMC 300 MHz
+Mux runs use TaskCntPed1ms_u32 as a proxy. Requires one call per activation.
+Each run uses a separate window. Valid share = samples / (samples + known calls in gaps).
+
+First comparison (prototype)
+
+DO measure.cmm dist Gp_Mux_MainFunction nostop 5.s
+Function  Gp_Mux_MainFunction
+Core 0   A P:0x80111FCE
+B before RET P:0x80112012
+B before RET P:0x8011201C
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32
+Task proxy: requires exactly one call per task activation.
+No halt. A..B includes interrupts, nested calls and preemption.
+Window 5.000621 s  Stable changes 3978  Retries 684
+Rejected intervals 645  Known calls in gaps 1665
+PARTIAL: unresolved intervals excluded, valid calls only.
+Samples 3332    Clock 300.000 MHz
+                 Cycles           us
+Last               1764        5.880
+Min                1746        5.820
+Max                3135       10.450
+Average         2240.90        7.470
+P50 7.410 us   P95 9.670 us   P99 10.100 us
+Up to (us)   Count   Share    Histogram
+     6.280     549    16.5%   #####
+     6.743     295     8.9%   ###
+     7.207     514    15.4%   #####
+     7.670     852    25.6%   ########
+     8.133     384    11.5%   ####
+     8.597     154     4.6%   ##
+     9.060     170     5.1%   ##
+     9.523     215     6.5%   ##
+     9.987     139     4.2%   ##
+    10.450      60     1.8%   #
+Running TRUE 
+Verified bin total 3332   Valid share 66.68%
+
+DO measure.cmm dist Gp_Mux_MainFunction snoop 5.s
+Function  Gp_Mux_MainFunction
+Core 0   A P:0x80111FCE
+B before RET P:0x80112012
+B before RET P:0x8011201C
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32
+Task proxy: requires exactly one call per task activation.
+No halt. A..B includes interrupts, nested calls and preemption.
+SNOOPer  CCNT E:0xF881FC04   Count E:0x70000018   Requested 10 us
+CCNT intervals 55123   Mean 90.71 us   Max 1195.70 us
+Counter delta 4999   Valid 99.24%   Changes without call 0
+Window 4.999934 s  Stable changes 4981  Retries 5365
+Rejected intervals 19  Known calls in gaps 38
+PARTIAL: unresolved intervals excluded, valid calls only.
+Samples 4961    Clock 300.000 MHz
+                 Cycles           us
+Last               2397        7.990
+Min                1746        5.820
+Max                3144       10.480
+Average         2238.93        7.463
+P50 7.410 us   P95 9.650 us   P99 10.120 us
+Up to (us)   Count   Share    Histogram
+     6.283     827    16.7%   ######
+     6.750     476     9.6%   ###
+     7.217     748    15.1%   #####
+     7.683    1305    26.3%   ########
+     8.150     525    10.6%   ####
+     8.617     210     4.2%   ##
+     9.083     246     5.0%   ##
+     9.550     334     6.7%   ###
+    10.017     203     4.1%   ##
+    10.480      87     1.8%   #
+Running TRUE 
+Verified bin total 4961   Valid share 99.24%
+
+Second comparison (installed script)
+
+DO measure.cmm dist Gp_Mux_MainFunction nostop 5.s
+Function  Gp_Mux_MainFunction
+Core 0   A P:0x80111FCE
+B before RET P:0x80112012
+B before RET P:0x8011201C
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32
+Task proxy: requires exactly one call per task activation.
+No halt. A..B includes interrupts, nested calls and preemption.
+Window 5.000859 s  Stable changes 4087  Retries 608
+Rejected intervals 645  Known calls in gaps 1556
+PARTIAL: unresolved intervals excluded, valid calls only.
+Samples 3441    Clock 300.000 MHz
+                 Cycles           us
+Last               2307        7.690
+Min                1746        5.820
+Max                3137       10.457
+Average         2238.86        7.463
+P50 7.400 us   P95 9.680 us   P99 10.137 us
+Up to (us)   Count   Share    Histogram
+     6.283     573    16.7%   #####
+     6.750     335     9.7%   ###
+     7.217     531    15.4%   #####
+     7.683     888    25.8%   ########
+     8.150     356    10.3%   ####
+     8.617     154     4.5%   ##
+     9.083     174     5.1%   ##
+     9.550     227     6.6%   ##
+    10.017     134     3.9%   ##
+    10.457      69     2.0%   #
+Running TRUE 
+Verified bin total 3441   Valid share 68.86%
+
+DO measure.cmm dist Gp_Mux_MainFunction snoop 5.s
+Function  Gp_Mux_MainFunction
+Core 0   A P:0x80111FCE
+B before RET P:0x80112012
+B before RET P:0x8011201C
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32
+Task proxy: requires exactly one call per task activation.
+No halt. A..B includes interrupts, nested calls and preemption.
+SNOOPer  CCNT E:0xF881FC04   Count E:0x70000018   Requested 10 us
+CCNT intervals 55546   Mean 90.01 us   Max 1196.67 us
+Counter delta 4999   Valid 99.32%   First change used for sync
+Window 4.999947 s  Stable changes 4983  Unequal CCNT pairs 5442
+Rejected intervals 17  Known calls in gaps 34
+PARTIAL: unresolved intervals excluded, valid calls only.
+Samples 4965    Clock 300.000 MHz
+                 Cycles           us
+Last               2223        7.410
+Min                1746        5.820
+Max                3150       10.500
+Average         2239.18        7.464
+P50 7.400 us   P95 9.647 us   P99 10.127 us
+Up to (us)   Count   Share    Histogram
+     6.287     832    16.8%   ######
+     6.757     462     9.3%   ###
+     7.227     760    15.3%   #####
+     7.697    1349    27.2%   #########
+     8.167     485     9.8%   ###
+     8.637     205     4.1%   ##
+     9.107     252     5.1%   ##
+     9.577     338     6.8%   ###
+    10.047     203     4.1%   ##
+    10.500      79     1.6%   #
+Running TRUE 
+Verified bin total 4965   Valid share 99.32%
+
+One second audit (see the separate raw CSV)
+
+DO measure.cmm dist Gp_Mux_MainFunction snoop 1.s
+Function  Gp_Mux_MainFunction
+Core 0   A P:0x80111FCE
+B before RET P:0x80112012
+B before RET P:0x8011201C
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32
+Task proxy: requires exactly one call per task activation.
+No halt. A..B includes interrupts, nested calls and preemption.
+SNOOPer  CCNT E:0xF881FC04   Count E:0x70000018   Requested 10 us
+CCNT intervals 11237   Mean 88.99 us   Max 1196.67 us
+Counter delta 998   Valid 99.60%   First change used for sync
+Window 0.999959 s  Stable changes 997  Unequal CCNT pairs 1080
+Rejected intervals 2  Known calls in gaps 4
+PARTIAL: unresolved intervals excluded, valid calls only.
+Samples 994    Clock 300.000 MHz
+                 Cycles           us
+Last               2217        7.390
+Min                1746        5.820
+Max                3066       10.220
+Average         2239.72        7.466
+P50 7.390 us   P95 9.540 us   P99 10.033 us
+Up to (us)   Count   Share    Histogram
+     6.260     161    16.2%   #####
+     6.703      86     8.7%   ###
+     7.147     129    13.0%   ####
+     7.590     252    25.4%   ########
+     8.033     139    14.0%   #####
+     8.477      52     5.2%   ##
+     8.920      37     3.7%   ##
+     9.363      65     6.5%   ##
+     9.807      39     3.9%   ##
+    10.220      34     3.4%   ##
+Running TRUE 
+Verified bin total 994   Valid share 99.60%
+
+Additional checks (explicit addresses are build-specific)
+
+DO measure.cmm dist 0x800DA7AA 0x800DA7AE snoop 100.ms counter=Gp_IoMcuAdc_bufDetCore0_ltst.RunCnt_u32
+Core 0   A P:0x800DA7AA
+B P:0x800DA7AE
+Counter Gp_IoMcuAdc_bufDetCore0_ltst.RunCnt_u32
+No halt. A..B includes interrupts, nested calls and preemption.
+SNOOPer  CCNT E:0xF881FC04   Count E:0x70007198   Requested 10 us
+CCNT intervals 1227   Mean 81.45 us   Max 1193.16 us
+Counter delta 19   Valid 100.00%   First change used for sync
+Window 0.099935 s  Stable changes 20  Unequal CCNT pairs 20
+Rejected intervals 0  Known calls in gaps 0
+Samples 19    Clock 300.000 MHz
+                 Cycles           us
+Last                661        2.203
+Min                 637        2.123
+Max                 679        2.263
+Average          656.58        2.189
+P50 2.193 us   P95 2.263 us   P99 2.263 us
+Up to (us)   Count   Share    Histogram
+     2.137       2    10.5%   ####
+     2.153       4    21.1%   #######
+     2.170       2    10.5%   ####
+     2.187       1     5.3%   ##
+     2.203       4    21.1%   #######
+     2.220       1     5.3%   ##
+     2.237       3    15.8%   #####
+     2.253       1     5.3%   ##
+     2.263       1     5.3%   ##
+Running TRUE 
+Verified bin total 19   Valid share 100.00%
+
+DO measure.cmm dist Gp_IoMcuAdc_MainFunction snoop 1.s
+Function  Gp_IoMcuAdc_MainFunction
+Core 0   A P:0x8010943C
+B before RET P:0x801094C2
+Counter Gp_IoMcuAdc_bufDetCore0_ltst.RunCnt_u32
+No halt. A..B includes interrupts, nested calls and preemption.
+SNOOPer  CCNT E:0xF881FC04   Count E:0x70007198   Requested 10 us
+CCNT intervals 11007   Mean 90.85 us   Max 1195.01 us
+Counter delta 199   Valid 100.00%   Changes without call 0
+Window 0.999943 s  Stable changes 200  Retries 206
+Rejected intervals 0  Known calls in gaps 0
+Samples 199    Clock 300.000 MHz
+                 Cycles           us
+Last                622        2.073
+Min                 619        2.063
+Max                 667        2.223
+Average          637.17        2.124
+P50 2.113 us   P95 2.193 us   P99 2.213 us
+Up to (us)   Count   Share    Histogram
+     2.077      32    16.1%   #####
+     2.093      43    21.6%   #######
+     2.110      15     7.5%   ###
+     2.127      17     8.5%   ###
+     2.143      22    11.1%   ####
+     2.160      22    11.1%   ####
+     2.177      19     9.5%   ###
+     2.193      22    11.1%   ####
+     2.210       5     2.5%   #
+     2.223       2     1.0%   #
+Running TRUE 
+Verified bin total 199   Valid share 100.00%
+
+DO measure.cmm dist Os_Entry_OsTask_Core0_SchTab_10ms_Offset1ms snoop 1.s
+Function  Os_Entry_OsTask_Core0_SchTab_10ms_Offset1ms
+Core 0   A P:0x800DA520
+B before jump to Os_TerminateTask P:0x800DA588
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed10ms_u32
+No halt. A..B includes interrupts, nested calls and preemption.
+SNOOPer  CCNT E:0xF881FC04   Count E:0x70000020   Requested 10 us
+CCNT intervals 11155   Mean 89.64 us   Max 1195.16 us
+Counter delta 99   Valid 100.00%   Changes without call 0
+Window 0.999975 s  Stable changes 100  Retries 1265
+Rejected intervals 0  Known calls in gaps 0
+Samples 99    Clock 300.000 MHz
+                 Cycles           us
+Last             274130      913.767
+Min              274130      913.767
+Max              365354     1217.847
+Average       316108.41     1053.695
+P50 1048.373 us   P95 1204.230 us   P99 1217.847 us
+Up to (us)   Count   Share    Histogram
+   944.173       8     8.1%   ###
+   974.583      17    17.2%   ######
+  1004.993       0     0.0%   
+  1035.403      19    19.2%   ######
+  1065.813      11    11.1%   ####
+  1096.223      21    21.2%   #######
+  1126.633       2     2.0%   #
+  1157.043       4     4.0%   ##
+  1187.453       8     8.1%   ###
+  1217.847       9     9.1%   ###
+Running TRUE 
+Verified bin total 99   Valid share 100.00%
+
+Probe runs using the same script with different SNOOPer.Rate values (2 seconds each)
+Requested_us   Mean_us    Max_us   Valid_share
+          50     90.53   1194.41   99.20%
+         100    106.65   1194.25   99.10%
+         150    153.04   1194.91   99.20%
+         200    201.69   1193.03   99.10%

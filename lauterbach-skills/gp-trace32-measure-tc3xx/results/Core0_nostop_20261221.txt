@@ -1,0 +1,163 @@
+TC389QP Core 0   2026-12-21   TRACE32 PowerView   BMC 300 MHz
+
+DO measure.cmm dist Gp_IoMcuAdc_MainFunction nostop 5.s
+Function  Gp_IoMcuAdc_MainFunction
+Core 0   A P:0x8010943C
+B before RET P:0x801094C2
+Counter Gp_IoMcuAdc_bufDetCore0_ltst.RunCnt_u32
+No halt. A..B includes interrupts, nested calls and preemption.
+Window 5.001008 s  Stable changes 996  Retries 7
+Rejected intervals 3  Known calls in gaps 7
+PARTIAL: unresolved intervals excluded, valid calls only.
+ICNT per call 347 .. 347 (no instruction-count filter)
+Samples 992    Clock 300.000 MHz
+                 Cycles           us
+Last                640        2.133
+Min                 619        2.063
+Max                 667        2.223
+Average          637.02        2.123
+P50 2.123 us   P95 2.183 us   P99 2.213 us
+Up to (us)   Count   Share    Histogram
+     2.077     126    12.7%   ####
+     2.093     191    19.3%   ######
+     2.110      90     9.1%   ###
+     2.127     110    11.1%   ####
+     2.143     135    13.6%   #####
+     2.160     147    14.8%   #####
+     2.177     119    12.0%   ####
+     2.193      56     5.6%   ##
+     2.210       7     0.7%   #
+     2.223      11     1.1%   #
+Running TRUE 
+
+DO measure.cmm dist Os_Entry_OsTask_Core0_SchTab_10ms_Offset1ms 100
+Function  Os_Entry_OsTask_Core0_SchTab_10ms_Offset1ms
+Core 0   A P:0x800DA520
+B before jump to Os_TerminateTask P:0x800DA588
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed10ms_u32
+No halt. A..B includes interrupts, nested calls and preemption.
+Window 1.003376 s  Stable changes 101  Retries 91
+Rejected intervals 0  Known calls in gaps 0
+ICNT per call 114856 .. 160527 (no instruction-count filter)
+Samples 100    Clock 300.000 MHz
+                 Cycles           us
+Last             319811     1066.037
+Min              274264      914.213
+Max              364677     1215.590
+Average       316088.30     1053.628
+P50 1046.130 us   P95 1200.010 us   P99 1208.430 us
+Up to (us)   Count   Share    Histogram
+   944.350       7     7.0%   ###
+   974.490      18    18.0%   ######
+  1004.630       0     0.0%   
+  1034.770      20    20.0%   ######
+  1064.910      11    11.0%   ####
+  1095.050      20    20.0%   ######
+  1125.190       4     4.0%   ##
+  1155.330       2     2.0%   #
+  1185.470       7     7.0%   ###
+  1215.590      11    11.0%   ####
+Running TRUE 
+
+DO measure.cmm dist Gp_Pmic01_MainFunction 100
+Function  Gp_Pmic01_MainFunction
+Core 0   A P:0x8010C1A2
+B after call in Base_Core0_10ms_Start P:0x800DAFF0
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed10ms_u32
+Task proxy: requires exactly one call per task activation.
+No halt. A..B includes interrupts, nested calls and preemption.
+Window 1.004071 s  Stable changes 101  Retries 32
+Rejected intervals 0  Known calls in gaps 0
+ICNT per call 8332 .. 11404 (no instruction-count filter)
+Samples 100    Clock 300.000 MHz
+                 Cycles           us
+Last              28757       95.857
+Min               28693       95.643
+Max               40956      136.520
+Average        36647.55      122.159
+P50 135.307 us   P95 136.063 us   P99 136.110 us
+Up to (us)   Count   Share    Histogram
+    99.730      34    34.0%   ###########
+   103.820       0     0.0%   
+   107.910       0     0.0%   
+   112.000       0     0.0%   
+   116.090       0     0.0%   
+   120.180       0     0.0%   
+   124.270       0     0.0%   
+   128.360       0     0.0%   
+   132.450       0     0.0%   
+   136.520      66    66.0%   ####################
+Running TRUE 
+
+DO measure.cmm dist Gp_Mux_MainFunction 100
+Function  Gp_Mux_MainFunction
+Core 0   A P:0x80111FCE
+B before RET P:0x80112012
+B before RET P:0x8011201C
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32
+Task proxy: requires exactly one call per task activation.
+No halt. A..B includes interrupts, nested calls and preemption.
+Window 0.147676 s  Stable changes 120  Retries 18
+Rejected intervals 19  Known calls in gaps 45
+PARTIAL: unresolved intervals excluded, valid calls only.
+Samples 100    Clock 300.000 MHz
+                 Cycles           us
+Last               1860        6.200
+Min                1757        5.857
+Max                3081       10.270
+Average         2234.24        7.447
+P50 7.410 us   P95 9.467 us   P99 9.970 us
+Up to (us)   Count   Share    Histogram
+     6.297      19    19.0%   ######
+     6.740       8     8.0%   ###
+     7.183      11    11.0%   ####
+     7.627      25    25.0%   ########
+     8.070      16    16.0%   #####
+     8.513       4     4.0%   ##
+     8.957       4     4.0%   ##
+     9.400       7     7.0%   ###
+     9.843       4     4.0%   ##
+    10.270       2     2.0%   #
+Running TRUE 
+
+DO measure.cmm Gp_Mux_MainFunction nostop 1.s
+Function  Gp_Mux_MainFunction
+Core 0   A P:0x80111FCE
+B before RET P:0x80112012
+B before RET P:0x8011201C
+Counter Os_cntTaskCore0Counter_vtst.TaskCntPed1ms_u32
+Task proxy: requires exactly one call per task activation.
+No halt. A..B includes interrupts, nested calls and preemption.
+Window 1.000389 s   Cycles 2229872   Calls 996
+Samples 996    Clock 300.000 MHz
+                 Cycles           us
+Estimate        2238.83        7.463
+Running TRUE 
+
+DO measure.cmm dist 0x800DA7AA 0x800DA7AE 20 counter=Gp_IoMcuAdc_bufDetCore0_ltst.RunCnt_u32
+Core 0   A P:0x800DA7AA
+B P:0x800DA7AE
+Counter Gp_IoMcuAdc_bufDetCore0_ltst.RunCnt_u32
+No halt. A..B includes interrupts, nested calls and preemption.
+Window 0.104171 s  Stable changes 21  Retries 0
+Rejected intervals 0  Known calls in gaps 0
+ICNT per call 349 .. 349 (no instruction-count filter)
+Samples 20    Clock 300.000 MHz
+                 Cycles           us
+Last                670        2.233
+Min                 637        2.123
+Max                 679        2.263
+Average          654.25        2.181
+P50 2.173 us   P95 2.253 us   P99 2.263 us
+Up to (us)   Count   Share    Histogram
+     2.137       5    25.0%   ########
+     2.153       2    10.0%   ###
+     2.170       2    10.0%   ###
+     2.187       1     5.0%   ##
+     2.203       4    20.0%   ######
+     2.220       2    10.0%   ###
+     2.237       2    10.0%   ###
+     2.253       1     5.0%   ##
+     2.263       1     5.0%   ##
+Running TRUE 
+

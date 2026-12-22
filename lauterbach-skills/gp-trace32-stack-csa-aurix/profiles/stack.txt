@@ -1,0 +1,10 @@
+; GP TASKING example. Adapt to the target's linker and startup initialization.
+; region|low(inclusive)|high(exclusive)|fill32|stride(bytes)|offset(from low of stride)|reserve(bytes)|direction|local DSPR global alias
+CPU0_USTACK|_lc_gb_ustack0|_lc_ue_ustack_tc0|0x5A5A5A5A|16.|12.|128.|down|0x70000000
+CPU0_ISTACK|_lc_gb_istack0|_lc_ue_istack_tc0|0x5A5A5A5A|16.|12.|128.|down|0x70000000
+CPU1_USTACK|_lc_gb_ustack1|_lc_ue_ustack_tc1|0x5A5A5A5A|16.|12.|128.|down|0x60000000
+CPU1_ISTACK|_lc_gb_istack1|_lc_ue_istack_tc1|0x5A5A5A5A|16.|12.|128.|down|0x60000000
+CPU2_USTACK|_lc_gb_ustack2|_lc_ue_ustack_tc2|0x5A5A5A5A|16.|12.|128.|down|0x50000000
+CPU2_ISTACK|_lc_gb_istack2|_lc_ue_istack_tc2|0x5A5A5A5A|16.|12.|128.|down|0x50000000
+CPU3_USTACK|_lc_gb_ustack3|_lc_ue_ustack_tc3|0x5A5A5A5A|16.|12.|128.|down|0x40000000
+CPU3_ISTACK|_lc_gb_istack3|_lc_ue_istack_tc3|0x5A5A5A5A|16.|12.|128.|down|0x40000000

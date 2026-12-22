@@ -1,0 +1,95 @@
+; @Copyright: (C) 1989-2026 Lauterbach GmbH, licensed for use with TRACE32(R) only, see the skill's LICENSE.txt
+; {
+;   "interface": 1,
+;   "strict": true,
+;   "arguments": {
+;     "window": {"type": "symbol", "optional": true},
+;     "file": {"type": "string", "optional": true}
+;   }
+; }
+;
+; Example:
+; { "window": "W003", "file": "~~~/w003.png" }
+
+; ----- MCP tool script setup boilerplate ---------------
+; prepare error handling and AREA window print output
+ERROR.RESet
+ON ERROR JUMPTO errorcleanup
+PRinTer.Area
+
+; get the current script path
+LOCAL &script_file &abs_path
+&script_file=OS.PresentPracticeFile()
+&abs_path=OS.FILE.ABSPATH("&script_file")
+
+; macros for input line and parsed input vars
+PRIVATE &line &window &file &current
+; read input line
+ENTRY %LINE &line
+
+; output header
+PRINT ""
+PRINT %WARNING "[MCP start] (&abs_path), args: &line"
+
+; parse, validate, and transform input data
+; empty window: the whole PowerView main window
+&window=STRing.SCANAndExtract("&line","window=","")
+&file=STRing.SCANAndExtract("&line","file=","~~~/t32mcp_screenshot.png")
+; without GUI, SCreenShot silently ends the script, so check first (detects SCREEN=OFF in the config file)
+IF !CONFIG.SCREEN()
+(
+  PRINT %ERROR "Error: PowerView runs without GUI (SCREEN=OFF), screenshots are not possible. Use ui_get_window.cmm instead."
+  PRINT %WARNING "[MCP end]"
+  ENDDO
+)
+IF ("&window"!="")&&!WINdow.EXIST("&window")
+(
+  PRINT %ERROR "Error: window '&window' does not exist. Get the names with ui_list_windows.cmm."
+  PRINT %WARNING "[MCP end]"
+  ENDDO
+)
+
+; ----- main script logic -------------------------------
+; remember the current page, it is restored in cleanup and errorcleanup
+&current=WINPAGE.CURRENT()
+
+IF "&window"==""
+(
+  SCREEN.WAIT
+  SCreenShot "&file" PNG
+)
+ELSE
+(
+  ; WinTOP also selects the page of the window
+  WinTOP &window
+  SCREEN.WAIT
+  SCreenShot "&file" PNG &window
+)
+PRINT OS.FILE.ABSPATH("&file")
+
+; ----- cleanup and error handling boilerplate ----------
+JUMPTO cleanup
+
+errorcleanup:
+(
+  ; prevent further nested errors - could lead to infinite loop
+  ON ERROR CONTinue
+  PRINT %ERROR "^^^ (error message on previous line): Encountered error during execution, caused by '" ERROR.CMDLINE() "'"
+  IF "&current"!=""
+  (
+    WinPAGE.select &current
+  )
+  PRINT %ERROR "[t32mcp: script failed]"
+  PRINT %WARNING "[MCP end]"
+  ERROR.RESet
+  ON ERROR inherit
+  ENDDO
+)
+
+cleanup:
+(
+  WinPAGE.select &current
+  PRINT %WARNING "[MCP end]"
+  ON ERROR inherit
+  ENDDO
+)
